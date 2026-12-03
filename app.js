@@ -15,6 +15,8 @@
   toggle.addEventListener('click', () => { requestedMotion = !requestedMotion; applyMotion(); });
   reduceMotion.addEventListener('change', applyMotion);
   const dialog = document.getElementById('project-dialog');
+  const dialogContent = dialog.querySelector('.dialog-content');
+  const figureViewport = dialog.querySelector('.figure-viewport');
   const projects = window.academicResearch || {};
   let dialogTrigger = null;
   function showFigure(project,index) {
@@ -27,12 +29,14 @@
     const extension=figure.src.match(/\.(png|jpe?g|webp)$/i)?.[1]||'webp';
     download.href=figure.src;download.download=`${project.id}-${index+1}.${extension}`;
     document.querySelectorAll('#dialog-figures button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
-    document.querySelector('.figure-viewport').scrollLeft=0;
+    figureViewport.scrollLeft=0;
   }
   function openProject(key, poster, trigger) {
     const project = projects[key];
     const article = document.querySelector(`[data-project="${key}"]`);
     if (!project || !article) return;
+    dialog.dataset.view = poster ? 'figures' : 'overview';
+    figureViewport.setAttribute('aria-label', poster ? '研究图，可左右滑动查看，向上滑动继续阅读' : '研究图');
     document.getElementById('dialog-title').textContent = project.title;
     document.getElementById('dialog-publication-meta').textContent = `${project.status}${project.venue?' · '+project.venue:''}${project.authors.length?' / '+project.authors.join(', '):''}`;
     document.getElementById('dialog-description').textContent = project.description;
@@ -41,8 +45,10 @@
     const figures=document.getElementById('dialog-figures');figures.replaceChildren();
     const hasFigures=project.figures.length>0;
     figures.hidden=!hasFigures;
-    document.querySelector('.figure-viewport').hidden=!hasFigures;
-    document.querySelector('.figure-scroll-hint').hidden=!hasFigures;
+    figureViewport.hidden=!hasFigures;
+    const figureHint = dialog.querySelector('.figure-scroll-hint');
+    figureHint.hidden=!hasFigures || !poster;
+    figureHint.textContent='左右滑动查看研究图，上下滑动继续阅读';
     document.querySelector('.dialog-actions').hidden=!hasFigures;
     document.getElementById('dialog-caption').hidden=!hasFigures;
     project.figures.forEach((figure,index)=>{
@@ -58,7 +64,8 @@
     showFigure(project,0);
     dialogTrigger = trigger;
     dialog.showModal();
-    document.querySelector('.figure-viewport').scrollLeft = 0;
+    figureViewport.scrollLeft = 0;
+    dialogContent.scrollTop = 0;
     dialog.scrollTop = 0;
     document.body.classList.add('dialog-open');
   }
