@@ -1,0 +1,7 @@
+@font-face {
+  font-family: 'Geist Pixel Square';
+  src: url('./geist-pixel-square.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

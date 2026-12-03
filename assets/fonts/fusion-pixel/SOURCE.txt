@@ -1,0 +1,20 @@
+Fusion Pixel 12px Proportional, simplified Chinese variant
+
+Downloaded 2026-12-01 from the author's official GitHub release, version 2026.11.10.
+Author/project: TakWolf, Fusion Pixel Font
+Official repository: https://github.com/TakWolf/fusion-pixel-font
+Official website: https://fusion-pixel-font.takwolf.com/
+Release: https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10
+Archive: https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-12px-proportional-otf.woff2-v2026.11.10.zip
+Original filename: fusion-pixel-12px-proportional-zh_hans.otf.woff2
+The bundled WOFF2 bytes are unmodified; only the filename is simplified.
+
+License: SIL Open Font License 1.1. Distribute OFL.txt and LICENSES/ alongside.
+LICENSES/ contains the official release's Ark Pixel, Cubic 11 and Galmuri notices.
+
+Intended use: CJK fallback after Geist Pixel Square. The author recommends the
+proportional mode for ordinary layout, with a more natural baseline and spacing.
+Both fonts are regular 400. Set font-synthesis:none to avoid synthetic bold.
+Example stack: 'Geist Pixel Square', 'Fusion Pixel', monospace.
+Full font retained, rather than a current-text-only subset, so biography/project
+content can be replaced later without silently losing other supported glyphs.

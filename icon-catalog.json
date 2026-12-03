@@ -1,0 +1,362 @@
+[
+  {
+    "id": "book",
+    "label": "打开的书",
+    "group": "学习",
+    "src": "assets/pixel-icons/book.svg"
+  },
+  {
+    "id": "document",
+    "label": "论文文稿",
+    "group": "学习",
+    "src": "assets/pixel-icons/document.svg"
+  },
+  {
+    "id": "folder",
+    "label": "资料文件夹",
+    "group": "学习",
+    "src": "assets/pixel-icons/folder.svg"
+  },
+  {
+    "id": "pencil",
+    "label": "铅笔",
+    "group": "学习",
+    "src": "assets/pixel-icons/pencil.svg"
+  },
+  {
+    "id": "code",
+    "label": "代码括号",
+    "group": "工具",
+    "src": "assets/pixel-icons/code.svg"
+  },
+  {
+    "id": "computer",
+    "label": "终端电脑",
+    "group": "工具",
+    "src": "assets/pixel-icons/computer.svg"
+  },
+  {
+    "id": "chip",
+    "label": "计算芯片",
+    "group": "工具",
+    "src": "assets/pixel-icons/chip.svg"
+  },
+  {
+    "id": "database",
+    "label": "数据库",
+    "group": "工具",
+    "src": "assets/pixel-icons/database.svg"
+  },
+  {
+    "id": "chart",
+    "label": "数据图表",
+    "group": "研究",
+    "src": "assets/pixel-icons/chart.svg"
+  },
+  {
+    "id": "network",
+    "label": "节点网络",
+    "group": "研究",
+    "src": "assets/pixel-icons/network.svg"
+  },
+  {
+    "id": "flask",
+    "label": "实验烧瓶",
+    "group": "研究",
+    "src": "assets/pixel-icons/flask.svg"
+  },
+  {
+    "id": "microscope",
+    "label": "显微镜",
+    "group": "研究",
+    "src": "assets/pixel-icons/microscope.svg"
+  },
+  {
+    "id": "telescope",
+    "label": "望远镜",
+    "group": "探索",
+    "src": "assets/pixel-icons/telescope.svg"
+  },
+  {
+    "id": "globe",
+    "label": "地球仪",
+    "group": "探索",
+    "src": "assets/pixel-icons/globe.svg"
+  },
+  {
+    "id": "compass",
+    "label": "指南针",
+    "group": "探索",
+    "src": "assets/pixel-icons/compass.svg"
+  },
+  {
+    "id": "lightbulb",
+    "label": "灵感灯泡",
+    "group": "探索",
+    "src": "assets/pixel-icons/lightbulb.svg"
+  },
+  {
+    "id": "rocket",
+    "label": "小火箭",
+    "group": "探索",
+    "src": "assets/pixel-icons/rocket.svg"
+  },
+  {
+    "id": "star",
+    "label": "五角星",
+    "group": "自然",
+    "src": "assets/pixel-icons/star.svg"
+  },
+  {
+    "id": "sprout",
+    "label": "盆栽嫩芽",
+    "group": "自然",
+    "src": "assets/pixel-icons/sprout.svg"
+  },
+  {
+    "id": "feather",
+    "label": "小羽毛",
+    "group": "自然",
+    "src": "assets/pixel-icons/feather.svg"
+  },
+  {
+    "id": "envelope",
+    "label": "信封",
+    "group": "交流",
+    "src": "assets/pixel-icons/envelope.svg"
+  },
+  {
+    "id": "clock",
+    "label": "时钟",
+    "group": "工具",
+    "src": "assets/pixel-icons/clock.svg"
+  },
+  {
+    "id": "gear",
+    "label": "齿轮",
+    "group": "工具",
+    "src": "assets/pixel-icons/gear.svg"
+  },
+  {
+    "id": "atom",
+    "label": "原子模型",
+    "group": "研究",
+    "src": "assets/pixel-icons/atom.svg"
+  },
+  {
+    "id": "notebook",
+    "label": "笔记本",
+    "group": "学习",
+    "src": "assets/pixel-icons/notebook.svg"
+  },
+  {
+    "id": "scroll",
+    "label": "卷轴",
+    "group": "学习",
+    "src": "assets/pixel-icons/scroll.svg"
+  },
+  {
+    "id": "bookmark",
+    "label": "书签",
+    "group": "学习",
+    "src": "assets/pixel-icons/bookmark.svg"
+  },
+  {
+    "id": "bookshelf",
+    "label": "书架",
+    "group": "学习",
+    "src": "assets/pixel-icons/bookshelf.svg"
+  },
+  {
+    "id": "graduation",
+    "label": "毕业帽",
+    "group": "学习",
+    "src": "assets/pixel-icons/graduation.svg"
+  },
+  {
+    "id": "medal",
+    "label": "奖章",
+    "group": "学习",
+    "src": "assets/pixel-icons/medal.svg"
+  },
+  {
+    "id": "presentation",
+    "label": "报告屏",
+    "group": "交流",
+    "src": "assets/pixel-icons/presentation.svg"
+  },
+  {
+    "id": "calculator",
+    "label": "计算器",
+    "group": "工具",
+    "src": "assets/pixel-icons/calculator.svg"
+  },
+  {
+    "id": "testtube",
+    "label": "试管",
+    "group": "研究",
+    "src": "assets/pixel-icons/testtube.svg"
+  },
+  {
+    "id": "magnet",
+    "label": "磁铁",
+    "group": "研究",
+    "src": "assets/pixel-icons/magnet.svg"
+  },
+  {
+    "id": "dna",
+    "label": "双螺旋",
+    "group": "研究",
+    "src": "assets/pixel-icons/dna.svg"
+  },
+  {
+    "id": "puzzle",
+    "label": "拼图",
+    "group": "探索",
+    "src": "assets/pixel-icons/puzzle.svg"
+  },
+  {
+    "id": "search",
+    "label": "放大镜",
+    "group": "工具",
+    "src": "assets/pixel-icons/search.svg"
+  },
+  {
+    "id": "target",
+    "label": "靶心",
+    "group": "探索",
+    "src": "assets/pixel-icons/target.svg"
+  },
+  {
+    "id": "calendar",
+    "label": "日历",
+    "group": "工具",
+    "src": "assets/pixel-icons/calendar.svg"
+  },
+  {
+    "id": "camera",
+    "label": "相机",
+    "group": "工具",
+    "src": "assets/pixel-icons/camera.svg"
+  },
+  {
+    "id": "printer",
+    "label": "打印机",
+    "group": "工具",
+    "src": "assets/pixel-icons/printer.svg"
+  },
+  {
+    "id": "terminal",
+    "label": "终端窗口",
+    "group": "工具",
+    "src": "assets/pixel-icons/terminal.svg"
+  },
+  {
+    "id": "moon",
+    "label": "弯弯月牙",
+    "group": "自然",
+    "src": "assets/pixel-icons/moon.svg"
+  },
+  {
+    "id": "sun",
+    "label": "小太阳",
+    "group": "自然",
+    "src": "assets/pixel-icons/sun.svg"
+  },
+  {
+    "id": "planet",
+    "label": "环形星球",
+    "group": "探索",
+    "src": "assets/pixel-icons/planet.svg"
+  },
+  {
+    "id": "comet",
+    "label": "彗星",
+    "group": "探索",
+    "src": "assets/pixel-icons/comet.svg"
+  },
+  {
+    "id": "cloud",
+    "label": "云朵",
+    "group": "自然",
+    "src": "assets/pixel-icons/cloud.svg"
+  },
+  {
+    "id": "rainbow",
+    "label": "暖色彩虹",
+    "group": "自然",
+    "src": "assets/pixel-icons/rainbow.svg"
+  },
+  {
+    "id": "mountain",
+    "label": "雪山",
+    "group": "自然",
+    "src": "assets/pixel-icons/mountain.svg"
+  },
+  {
+    "id": "tree",
+    "label": "小树",
+    "group": "自然",
+    "src": "assets/pixel-icons/tree.svg"
+  },
+  {
+    "id": "leaf",
+    "label": "叶子",
+    "group": "自然",
+    "src": "assets/pixel-icons/leaf.svg"
+  },
+  {
+    "id": "flower",
+    "label": "小花",
+    "group": "自然",
+    "src": "assets/pixel-icons/flower.svg"
+  },
+  {
+    "id": "mushroom",
+    "label": "蘑菇",
+    "group": "自然",
+    "src": "assets/pixel-icons/mushroom.svg"
+  },
+  {
+    "id": "butterfly",
+    "label": "蝴蝶",
+    "group": "自然",
+    "src": "assets/pixel-icons/butterfly.svg"
+  },
+  {
+    "id": "cat",
+    "label": "小猫",
+    "group": "自然",
+    "src": "assets/pixel-icons/cat.svg"
+  },
+  {
+    "id": "bird",
+    "label": "小鸟",
+    "group": "自然",
+    "src": "assets/pixel-icons/bird.svg"
+  },
+  {
+    "id": "fish",
+    "label": "小鱼",
+    "group": "自然",
+    "src": "assets/pixel-icons/fish.svg"
+  },
+  {
+    "id": "coffee",
+    "label": "咖啡杯",
+    "group": "生活",
+    "src": "assets/pixel-icons/coffee.svg"
+  },
+  {
+    "id": "chat",
+    "label": "对话气泡",
+    "group": "交流",
+    "src": "assets/pixel-icons/chat.svg"
+  },
+  {
+    "id": "key",
+    "label": "钥匙",
+    "group": "工具",
+    "src": "assets/pixel-icons/key.svg"
+  }
+]

@@ -1,0 +1,31 @@
+Pixelify Sans — local font asset for the academic homepage
+Retrieved 2026-12-01 from official Google Fonts sources.
+
+Designer: Stefie Justprince
+License: SIL Open Font License 1.1 (included as Pixelify-Sans-OFL.txt)
+Style: normal; variable weight 400–700; Latin subset.
+
+Google Fonts CSS:
+https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap
+
+Exact WOFF2 source:
+https://fonts.gstatic.com/s/pixelifysans/v3/CHylV-3HFUT7aC4iv1TxGDR9Jn0Eiw.woff2
+
+Official description and metadata:
+https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/DESCRIPTION.en_us.html
+https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/METADATA.pb
+
+License source:
+https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/OFL.txt
+
+Author repository:
+https://github.com/eifetx/Pixelify-Sans
+Google metadata's source commit: 39df74aba80df8157546034b878e8be1eb565ced
+
+The official description explicitly identifies Pixelify Sans as a pixel font,
+constructed with small square pixels. This is an actual font, not a CSS simulation.
+google-fonts-source.css and METADATA.pb preserve original provider responses.
+
+Suggested use: name 48px / weight 500, navigation 18px / weight 400 or 500;
+mobile name 36–40px if layout permits, navigation 16px. No negative letter spacing.
+Keep long research titles/body copy in the existing readable sans-serif.

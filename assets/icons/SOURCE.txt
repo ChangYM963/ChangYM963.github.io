@@ -1,0 +1,19 @@
+Pixelarticons by Gerrit Halfmann
+Official repository: https://github.com/halfmage/pixelarticons
+Official website: https://pixelarticons.com/
+License: MIT (see LICENSE.txt)
+Retrieved: 2026-12-01
+
+The four SVG files are unmodified copies from the repository's master branch:
+https://github.com/halfmage/pixelarticons/blob/master/svg/file-text.svg
+https://github.com/halfmage/pixelarticons/blob/master/svg/code.svg
+https://github.com/halfmage/pixelarticons/blob/master/svg/mail.svg
+https://github.com/halfmage/pixelarticons/blob/master/svg/external-link.svg
+
+Git blob SHA values:
+file-text.svg 1bd12df7690b170eefe3bbc506cd028de5392698
+code.svg cfbb92b71e6667e45eb7e236c50a16b46facbe71
+mail.svg 2a304f0df2084523d22baeb64d38b19b73da4dbe
+external-link.svg 7058bc5b7580aff3c33d6db5c3cfad4f08c3bdd7
+
+For crisp display, use 24px or integer multiples. Raw SVG uses currentColor; inline it or use CSS masking to inherit link color.

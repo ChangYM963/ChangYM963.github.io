@@ -1,0 +1,29 @@
+Geist Pixel Square — official, unmodified webfont
+
+Family: Geist Pixel Square
+Style / weight: Regular / 400 (one static face; do not synthesize bold)
+License: SIL Open Font License 1.1; see OFL.txt
+Downloaded: 2026-12-01
+Official overview: https://vercel.com/font?type=pixel
+Official announcement: https://vercel.com/blog/introducing-geist-pixel
+Official repository: https://github.com/vercel/geist-font
+Source commit: ef2597cfc42f4797676df105517ccc0a1cfa6569
+Webfont: https://raw.githubusercontent.com/vercel/geist-font/ef2597cfc42f4797676df105517ccc0a1cfa6569/fonts/GeistPixel/webfonts/GeistPixel-Square.woff2
+License: https://raw.githubusercontent.com/vercel/geist-font/ef2597cfc42f4797676df105517ccc0a1cfa6569/OFL.txt
+
+Integration:
+- Copy geist-pixel-square.woff2, fonts.css, SOURCE.txt, and OFL.txt to one assets/fonts/geist-pixel/ directory.
+- Load fonts.css; use font-family: 'Geist Pixel Square', monospace.
+- Use font-weight: 400 and font-synthesis: none.
+- Keep original mixed case. Lowercase glyphs are distinct from capitals; this font does not turn text into small caps.
+- Recommended name: 44px desktop, 36px intermediate, 28–32px narrow mobile; line-height 1.1–1.2; letter-spacing: 0.
+- Navigation: 18–20px; label / yc.: 18 / 26px.
+- Prefer restrained size rather than making every title or body paragraph pixelated.
+
+Validation:
+- WOFF2 size: 28,540 bytes.
+- fontTools verified name, weight, unitsPerEm=1000, cmap, metrics, and outlines.
+- Tested glyphs in Yiming Chang / Research / GitHub / yc have 681 explicit horizontal or vertical line segments, zero diagonal lineTo segments, and zero curve commands (plus 2 component references).
+- Yiming Chang. advances at 44px: 299.288px; at 40px: 272.08px; at 36px: 244.872px; at 32px: 217.664px; at 28px: 190.456px. Kerning and browser rendering may slightly change final measurements.
+
+GeistPixel-Square.otf and specimen.png are QA-only files; they are not needed in the website payload.

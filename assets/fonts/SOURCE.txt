@@ -1,0 +1,19 @@
+Downloaded 2026-12-01 from official Google Fonts sources.
+
+Official CSS request (original response saved as google-fonts-source.css):
+https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..1000&family=Space+Grotesk:wght@300..700&display=swap
+
+DM Sans, normal, variable weight 100-1000, Latin subset:
+Local file: dm-sans-latin-variable.woff2
+https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2
+License: DM-Sans-OFL.txt (SIL Open Font License 1.1)
+https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/OFL.txt
+
+Space Grotesk, normal, variable weight 300-700, Latin subset:
+Local file: space-grotesk-latin-variable.woff2
+https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2
+License: Space-Grotesk-OFL.txt (SIL Open Font License 1.1)
+https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt
+
+fonts.css contains relative local @font-face declarations and matching Latin unicode ranges.
+These files do not contain Chinese glyphs. Use a system Chinese font fallback.
