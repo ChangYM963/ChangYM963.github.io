@@ -123,6 +123,7 @@
     "licenses/react-bits.txt",
     "parrot.js",
     "research-data.js",
+    "smart-departure.js",
     "style.css"
   ]
 }

@@ -1,74 +1,43 @@
-/* Smart v27: a two-wing open-book reading pose, and the familiar greeting. */
+/* Smart — 48px quiff, interactive gaze, storybook and two-rope perch. */
 (() => {
   'use strict';
   const mount=document.getElementById('parrot-mount');
   if(!mount)return;
-  mount.innerHTML='<style>.pixel-parrot-button{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;overflow:visible;-webkit-tap-highlight-color:transparent}.pixel-parrot-button:focus-visible{outline:2px solid #c95429;outline-offset:5px}.smart-pixel-canvas{position:relative;z-index:1;display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;will-change:transform}.smart-ground{position:absolute;bottom:3%;left:36%;width:28%;height:2px;background:#806b47;opacity:.12;pointer-events:none}</style><button type="button" class="pixel-parrot-button" aria-label="和小鹦鹉 Smart 打招呼" title="Say hello to Smart"><span class="smart-ground" aria-hidden="true"></span><canvas class="smart-pixel-canvas" width="48" height="48" aria-hidden="true"></canvas></button>';
+  mount.innerHTML='<style>.pixel-parrot-button{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;overflow:visible;-webkit-tap-highlight-color:transparent}.pixel-parrot-button:focus-visible{outline:2px solid #c95429;outline-offset:5px}.smart-pixel-canvas{position:relative;z-index:1;display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;will-change:transform}.smart-ground{position:absolute;bottom:3%;left:36%;width:28%;height:2px;background:#806b47;opacity:.12;pointer-events:none}</style><button type="button" class="pixel-parrot-button" aria-label="和 Smart 打招呼" title="Say hello to Smart"><span class="smart-ground" aria-hidden="true"></span><canvas class="smart-pixel-canvas" width="48" height="48" aria-hidden="true"></canvas></button>';
   const canvas=mount.querySelector('canvas'),ctx=canvas.getContext('2d'),ground=mount.querySelector('.smart-ground');
-  const base=document.createElement('canvas');base.width=base.height=48;
-  const baseCtx=base.getContext('2d',{willReadFrequently:true});
-  let body=null,heldBook=null,waveLayers=null;
-  [ctx,baseCtx].forEach(c=>c.imageSmoothingEnabled=false);
-  const palette=['#542714','#ad3c12','#d85112','#ff7d1a','#ffbd52','#ffc821','#fff0ce','#29331d','#53651f','#a0ac39','#30251f','#fff9e7'];
-  const rgb=palette.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)));
-  let ready=false,eyePainter=null,monoclePainter=null,messageTimer=0;
-  let lastPose={lookX:0,lookY:0,blink:0,action:'idle',lift:0,bookLift:0,wing:0,wink:false};
-  function buildBase(image){
-    baseCtx.drawImage(image,0,0,48,48);
-    const bitmap=baseCtx.getImageData(0,0,48,48),data=bitmap.data,ivory=new Set();
-    for(let p=0;p<data.length;p+=4){
-      if(data[p+3]<128){data[p+3]=0;continue;}
-      let winner=0,best=Infinity;
-      rgb.forEach((c,index)=>{const error=(data[p]-c[0])**2+(data[p+1]-c[1])**2+(data[p+2]-c[2])**2;if(error<best){best=error;winner=index;}});
-      data[p]=rgb[winner][0];data[p+1]=rgb[winner][1];data[p+2]=rgb[winner][2];data[p+3]=255;
-      const i=p/4,x=i%48,y=Math.floor(i/48);
-      if((winner===6||winner===11)&&x>8&&x<38&&y>13&&y<30)ivory.add(i);
-    }
-    baseCtx.putImageData(bitmap,0,0);
-    const groups=[];
-    while(ivory.size){
-      const first=ivory.values().next().value,cells=[],queue=[first];ivory.delete(first);
-      for(let j=0;j<queue.length;j++){const i=queue[j];cells.push(i);for(const n of [i-1,i+1,i-48,i+48])if(ivory.has(n)){ivory.delete(n);queue.push(n);}}
-      if(cells.length>15)groups.push(cells);
-    }
-    const eyes=groups.sort((a,b)=>b.length-a.length).slice(0,2).map(cells=>({mask:new Set(cells)})).sort((a,b)=>Math.min(...a.mask)-Math.min(...b.mask));
-    eyePainter=createSmartEyePainter(eyes);
-    monoclePainter=createSmartMonoclePainter(eyes[1],bitmap.data);
-    const layers=createSmartBookLayers(base);body=layers.body;heldBook=layers.heldBook;
-    waveLayers=createSmartWaveLayers(body);
-    ready=true;canvas.dataset.ready='true';canvas.dataset.eyeCount=String(eyes.length);paint(lastPose);
-  }
+  ctx.imageSmoothingEnabled=false;
+  let messageTimer=0;
+  canvas.dataset.ready='true';
+  canvas.dataset.eyeCount='2';
+  let lastKey='',offset;
   function paint(pose){
-    lastPose=pose;if(!ready)return;
-    ctx.clearRect(0,0,48,48);
-    if(pose.action==='read')paintSmartReadingPose(ctx,pose,waveLayers,heldBook);
-    else{
-      ctx.drawImage(pose.wing || pose.adjust ? waveLayers.body : body,0,0);
-      if(pose.wing)ctx.drawImage(waveLayers.wings[pose.wing],0,0);
-      ctx.drawImage(heldBook,0,-pose.bookLift);
-    }
-    if(pose.adjust)paintSmartAdjustingWing(ctx,pose.adjust);
-    const eyePose=pose.gazeSource==='greeting'?{...pose,lookX:0,lookY:0}:pose;
-    const offset=eyePainter(ctx,eyePose);
-    monoclePainter(ctx);
-    if(pose.adjust===2){ctx.fillStyle='#fff5cb';ctx.fillRect(28,18,2,1);ctx.fillRect(25,20,1,1);}
-    // Translate the whole canvas, so a hop never clips the tuft at its top edge.
-    const lift=Math.round(pose.lift*mount.getBoundingClientRect().width/48);
-    canvas.style.transform=lift?'translateY('+lift+'px)':'';
-    ground.style.opacity=pose.lift<0?'.06':'.12';
+    // The controller interpolates continuously. Repaint only on a different cell pose.
+    const step=n=>n>.44?1:n<-.44?-1:0;
+    const key=[pose.action,step(pose.lookX),step(pose.lookY),pose.gazeSource,
+      pose.readX,pose.blink,pose.sleeping,pose.squash,pose.lean,pose.tuft,pose.fluff,
+      pose.wing,pose.wink,pose.adjust,pose.glint,pose.bookPose,pose.bookLift,
+      Math.round((pose.bookTravel||0)*10),Math.round((pose.bookOpen||0)*9),pose.pageFrame].join('|');
+    if(key!==lastKey){offset=paintSmartSprite(ctx,pose);lastKey=key;}
+    const lift=pose.lift||0;
+    canvas.style.transform=lift?'translateY('+Math.round(lift*mount.getBoundingClientRect().width/48)+'px)':'';
+    ground.style.opacity=lift<0?'.06':'.12';
+    ground.style.transform=lift<0?'scaleX(.72)':'';
     canvas.dataset.lookX=String(offset.dx);canvas.dataset.lookY=String(offset.dy);
     canvas.dataset.blinking=String(pose.blink>0);canvas.dataset.action=pose.action;
-    canvas.dataset.lift=String(pose.lift);canvas.dataset.bookLift=String(pose.bookLift);canvas.dataset.wing=String(pose.wing);canvas.dataset.wink=String(pose.wink);
-    canvas.dataset.gazeSource=pose.gazeSource||'pointer';canvas.dataset.pageTurn=String(pose.pageTurn||0);canvas.dataset.adjust=String(pose.adjust||0);
+    canvas.dataset.gazeSource=pose.gazeSource||'pointer';
     canvas.dataset.bookPose=pose.bookPose||'side';canvas.dataset.readStage=pose.readStage||'none';
-    canvas.dataset.readingHands=pose.action==='read'&&pose.bookPose==='open'?'2':'0';
-    canvas.dataset.readCount=String(pose.readCount||0);canvas.dataset.adjustCount=String(pose.adjustCount||0);
+    canvas.dataset.readingHands=pose.bookPose==='open'?'2':'0';
+    for(const key of ['lift','bookLift','wing','pageTurn','adjust','readCount','adjustCount','squash','tuft']){
+      canvas.dataset[key]=String(pose[key]||0);
+    }
+    canvas.dataset.wink=String(Boolean(pose.wink));
   }
   const motion=createSmartMotion({mount,paint,onGreet(){
     const message=document.getElementById('parrot-message');
     if(message){message.textContent='嘿，继续探索吧！';message.dataset.greeting='true';clearTimeout(messageTimer);messageTimer=setTimeout(()=>{message.textContent='点我打个招呼';delete message.dataset.greeting;},2800);}
   }});
   window.academicParrot=motion;
+  window.academicParrotDeparture=window.createSmartDeparture?.({mount,canvas,ground,paint,motion,isReady:()=>true,onRestore:()=>revealDiscovery()});
   // Document-lifetime discovery: grid remounts, dialogs and greetings cannot reset it.
   const discovery=document.createElement('p');
   discovery.className='smart-discovery';
@@ -78,7 +47,7 @@
   mount.parentElement.append(discovery);
   let discoveryPending=false,smartVisible=false;
   const revealDiscovery=()=>{
-    if(!discoveryPending||!smartVisible||document.hidden)return;
+    if(!discoveryPending||!smartVisible||document.hidden||motion.state().suspended)return;
     discoveryPending=false;
     discovery.textContent='Whoa! You found it!';
     discovery.classList.add('is-visible');
@@ -100,286 +69,346 @@
     revealDiscovery();
   },{once:true});
   motion.setMotion(!document.body.classList.contains('motion-off'));
-  const image=new Image();if(location.protocol!=='file:')image.crossOrigin='anonymous';image.onload=()=>buildBase(image);
-  image.onerror=()=>{canvas.dataset.ready='error';mount.querySelector('button').title='Smart image could not load';};
-  image.src='assets/smart/smart-pixel-base-v8.png';
 
-
-
-/**
- * Move only the book/holding wing to screen-left on the accepted 48px sprite.
- * Input is the already quantized base canvas; no source bitmap is modified.
- * Draw body at (0,0), then heldBook at (0,-bookLift), bookLift = 0,1,2.
- */
-function createSmartBookLayers(baseCanvas) {
-  const makeLayer = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 48;
-    const context = canvas.getContext('2d');
-    context.imageSmoothingEnabled = false;
-    return {canvas,context};
+// Smart sprite — the approved A+ quiff, entirely on a 48 × 48 pixel grid.
+// Feet stay on row 46: compression is absorbed by breast feathers, never the face.
+function paintSmartSprite(ctx,p={}){
+  ctx.clearRect(0,0,48,48);
+  const colors={
+    k:'#552617',r:'#a33916',s:'#d75115',m:'#f56817',o:'#ff801c',
+    t:'#ff9b2d',p:'#ffc45a',u:'#ffdc88',y:'#ffc32c',z:'#ee8415',f:'#fff6ce',
+    c:'#532619',d:'#211b1d',i:'#49281e',a:'#90502c',w:'#fff8df',e:'#ffdf9d',
+    j:'#202730',b:'#33404a',l:'#657376',h:'#98ada9',g:'#a66223',
+    v:'#29351e',q:'#516223',n:'#839836',x:'#c0bd58'
   };
-  const bodyLayer = makeLayer(), bookLayer = makeLayer();
-  const body = bodyLayer.canvas, bodyCtx = bodyLayer.context;
-  const heldBook = bookLayer.canvas, bookCtx = bookLayer.context;
-  bodyCtx.drawImage(baseCanvas,0,0);
-
-  // The original book starts on row 30. Restore only its side of the body
-  // from the existing free-wing side; head, chain, belly center and feet stay put.
-  bodyCtx.clearRect(30,30,18,11);
-  bodyCtx.save();
-  bodyCtx.translate(48,0);
-  bodyCtx.scale(-1,1);
-  bodyCtx.drawImage(baseCanvas,0,30,18,11,0,30,18,11);
-  bodyCtx.restore();
-
-  // Remove the old free left wing from behind the new holding wing, so raising
-  // the book cannot expose a second hand. Preserve row 29 as its fixed shoulder.
-  const freeWingSpans = [
-    [30,4,9],[31,4,9],[32,3,8],[33,3,8],[34,3,8],
-    [35,4,9],[36,4,9],[37,4,9],[38,5,8],[39,6,8]
-  ];
-  for (const [y,start,end] of freeWingSpans) bodyCtx.clearRect(start,y,end-start+1,1);
-  for(let y=30;y<=38;y++) {
-    const edge=y===38?9:8;
-    bodyCtx.fillStyle='#542714';bodyCtx.fillRect(edge,y,1,1);
-    bodyCtx.fillStyle=y<35?'#ff7d1a':'#d85112';bodyCtx.fillRect(edge+1,y,1,1);
-  }
-
-  // Exact source spans of the book plus the wing gripping it. The cream page
-  // edge, green cover, gold inset and fingers move as one unscaled pixel group.
-  const heldSpans = [
-    [30,33,43],[31,31,43],[32,30,44],[33,30,44],[34,30,44],
-    [35,30,43],[36,30,41],[37,30,41],[38,30,40],[39,30,39],
-    [40,31,34]
-  ];
-  for(const [y,start,end] of heldSpans) {
-    for(let x=start;x<=end;x++) bookCtx.drawImage(baseCanvas,x,y,1,1,47-x,y,1,1);
-  }
-  return {body,heldBook};
-}
-
-/** Free right wing, using stepped silhouettes below the fixed shoulder. */
-function createSmartWaveLayers(restBody) {
-  const makeLayer=()=>{
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=48;
-    const context=canvas.getContext('2d');context.imageSmoothingEnabled=false;
-    return {canvas,context};
-  };
-  const cleared=makeLayer(),restWing=makeLayer();cleared.context.drawImage(restBody,0,0);
-  // These are the mirrored free-wing spans used to build the accepted V11 body.
-  // Remove the complete resting wing before drawing either raised silhouette.
-  const spans=[[30,4,9],[31,4,9],[32,3,8],[33,3,8],[34,3,8],
-    [35,4,9],[36,4,9],[37,4,9],[38,5,8],[39,6,8]];
-  for(const [y,start,end] of spans){
-    restWing.context.drawImage(restBody,47-end,y,end-start+1,1,47-end,y,end-start+1,1);
-    cleared.context.clearRect(47-end,y,end-start+1,1);
-  }
-  for(let y=30;y<=38;y++){
-    const edge=y===38?38:39;
-    cleared.context.fillStyle='#542714';cleared.context.fillRect(edge,y,1,1);
-    cleared.context.fillStyle=y<35?'#ff7d1a':'#d85112';cleared.context.fillRect(edge-1,y,1,1);
-  }
-  // Only existing body colors; integer cells avoid rotation blur and clipping.
-  // Both poses attach at (39,30) and stay below the face and monocle chain.
-  const silhouettes=[
-    ['DBBB....','SOOOBD..','SOOOOBD.','.SOOOOBD','.BOOOOBD','..BSOOBD','...DBBD.','....DD..'],
-    ['DBBBBBD.','SOOOOOBD','SOOOOOSD','.BSOOOBD','..DBBBD.']
-  ];
-  const colors={D:'#542714',B:'#ad3c12',S:'#d85112',O:'#ff7d1a'};
-  const wings=[null,...silhouettes.map(rows=>{
-    const wing=makeLayer();
-    rows.forEach((row,y)=>[...row].forEach((key,x)=>{
-      if(colors[key]){wing.context.fillStyle=colors[key];wing.context.fillRect(39+x,30+y,1,1);}
-    }));
-    return wing.canvas;
-  })];
-  return {body:cleared.canvas,wings,restWing:restWing.canvas};
-}
-
-// Fill integer cells instead of antialiased canvas paths, including on the
-// moving page. All reading geometry stays below the protected eye openings.
-function paintSmartPixelShape(ctx,points,color){
-  ctx.fillStyle=color;
-  const first=Math.min(...points.map(p=>p[1])),last=Math.max(...points.map(p=>p[1]));
-  for(let y=first;y<last;y++){
-    const crosses=[];
-    for(let i=0;i<points.length;i++){
-      const a=points[i],b=points[(i+1)%points.length],scan=y+.5;
-      if((a[1]<=scan&&b[1]>scan)||(b[1]<=scan&&a[1]>scan))
-        crosses.push(a[0]+(scan-a[1])*(b[0]-a[0])/(b[1]-a[1]));
-    }
-    crosses.sort((a,b)=>a-b);
-    for(let i=0;i+1<crosses.length;i+=2){
-      const x=Math.ceil(crosses[i]-.5),end=Math.ceil(crosses[i+1]-.5);
-      if(end>x)ctx.fillRect(x,y,end-x,1);
-    }
-  }
-}
-
-// A folded wing runs from its fixed shoulder to one book edge. The mirrored
-// right wing has the same feather colors and thickness as the left wing.
-function paintSmartHoldingWing(ctx,edge,right=false,thumb=false){
-  const shape=(points,color)=>paintSmartPixelShape(ctx,points.map(([x,y])=>[right?48-x:x,y]),color);
-  if(thumb){
-    shape([[edge-1,34],[edge+2,34],[edge+3,36],[edge+2,39],[edge,39],[edge-1,37]],'#542714');
-    shape([[edge,34],[edge+1,34],[edge+2,36],[edge+1,38],[edge,37]],'#ffbd52');
-    return;
-  }
-  shape([[8,29],[10,30],[11,32],[edge+2,33],[edge+3,35],[edge+3,38],[edge,40],[edge-3,38],[edge-4,35],[6,33],[6,31]],'#542714');
-  shape([[8,30],[10,32],[edge+1,34],[edge+2,36],[edge+2,38],[edge,39],[edge-2,37],[edge-3,35],[7,33],[7,31]],'#d85112');
-  shape([[8,30],[10,32],[edge+1,34],[edge+1,36],[edge-1,37],[edge-2,35],[7,33],[7,31]],'#ff7d1a');
-}
-
-// Exactly one torso and one book are drawn. During the carry, the original
-// book/left gripping wing move together; once open, neither original wing nor
-// the side book is composited. The two new wings hold the new book's edges.
-function paintSmartReadingPose(ctx,pose,layers,sideBook){
-  ctx.drawImage(layers.body,0,0);
-  if(pose.bookPose==='carry'){
-    const travel=pose.bookTravel;
-    if(travel<.16)ctx.drawImage(layers.restWing,0,0);
-    else paintSmartHoldingWing(ctx,48-Math.round(40-15*(travel-.16)/.84),true);
-    ctx.drawImage(sideBook,Math.round(7*travel),-Math.round(2*travel));
-    return;
-  }
-  const open=pose.bookOpen,cx=21+3*open,scale=.30+.70*open;
-  const px=x=>Math.round(cx+(x-24)*scale);
-  const left=px(11),right=px(37);
-  paintSmartHoldingWing(ctx,left);
-  paintSmartHoldingWing(ctx,48-right,true);
-  const shape=(points,color)=>paintSmartPixelShape(ctx,points.map(([x,y])=>[px(x),y]),color);
-  // A green cover, two cream page blocks and a dark central binding remain
-  // legible at the natural 144px display size, without enlarging Smart's head.
-  shape([[11,30],[18,29],[24,32],[30,29],[37,30],[37,40],[30,40],[24,43],[18,40],[11,40]],'#29331d');
-  shape([[12,31],[18,30],[24,33],[30,30],[36,31],[36,39],[30,39],[24,42],[18,39],[12,39]],'#53651f');
-  shape([[12,30],[18,29],[23,32],[23,40],[18,38],[12,38]],'#d9bd7e');
-  shape([[25,32],[30,29],[36,30],[36,38],[30,38],[25,40]],'#d9bd7e');
-  shape([[13,30],[18,30],[23,33],[23,38],[18,37],[13,37]],'#fff0ce');
-  shape([[25,33],[30,30],[35,30],[35,37],[30,37],[25,38]],'#fff9e7');
-  shape([[23,32],[25,32],[25,40],[24,41],[23,40]],'#a78a53');
-  const line=(x,y,width)=>{ctx.fillStyle='#c4aa78';ctx.fillRect(px(x),y,Math.max(1,px(x+width)-px(x)),1);};
-  line(14,32,4);line(14,34,6);line(14,36,4);
-  line(29,32,5);line(28,34,6);line(29,36,4);
-  // The page rises, passes the spine and settles on the left; four distinct
-  // silhouettes make the turn visible without covering either eye or beak.
-  const pages=[null,
-    [[24,32],[30,28],[33,29],[31,37],[24,40]],
-    [[23,31],[25,30],[27,31],[26,37],[24,40],[23,38]],
-    [[15,29],[18,28],[24,32],[24,40],[17,37]],
-    [[12,31],[18,30],[24,33],[24,40],[18,38],[12,37]]
-  ];
-  if(pages[pose.pageTurn]){
-    shape(pages[pose.pageTurn],'#b99b65');
-    const inset=pages[pose.pageTurn].map(([x,y])=>[x+(x<24?1:x>24?-1:0),y+1]);
-    shape(inset,'#fff9e7');
-  }
-  paintSmartHoldingWing(ctx,left,false,true);
-  paintSmartHoldingWing(ctx,48-right,true,true);
-}
-
-// Separate carry/open/close phases preserve the identity of the side book
-// before a 26-by-14-cell spread is held centrally for almost four seconds.
-function createSmartReadingPose(age){
-  if(age<520||age>=5080){
-    const travel=Math.max(0,Math.min(1,age<520?age/520:(5600-age)/520));
-    return {bookPose:'carry',readStage:age<520?'bringing-book':'putting-away',bookTravel:travel,bookOpen:0,bookLift:Math.round(2*travel),pageTurn:0};
-  }
-  const open=Math.max(0,Math.min(1,(age-520)/480,(5080-age)/360));
-  const pageTurn=age<1700||age>=3100?0:Math.min(4,Math.floor((age-1700)/350)+1);
-  return {bookPose:'open',readStage:age<1000?'opening':age>=4720?'closing':pageTurn?'turning-page':'reading',bookTravel:1,bookOpen:open,bookLift:2,pageTurn};
-}
-
-// The free wing reaches the hinge outside the eye opening. Keeping the rim and
-// eye painters above this layer protects both the gaze and the familiar face.
-function paintSmartAdjustingWing(ctx,stage){
-  const rows=stage===2?[
-    '.DDD...','DOOOD..','.DOOD..','..OOD..','..DOOD.','...OOD.','...DOOD','....OOD','....DD.'
-  ]:[
-    '....DD.','...DOOD','..DOOOD','.DOOOD.','.DOOD..','..OD...','..D....'
-  ];
-  const ox=stage===2?34:36,oy=stage===2?22:25;
-  const colors={D:'#542714',O:'#ff7d1a'};
-  rows.forEach((row,y)=>[...row].forEach((ink,x)=>{
-    if(colors[ink]){ctx.fillStyle=colors[ink];ctx.fillRect(ox+x,oy+y,1,1);}
-  }));
-}
-
-function createSmartMonoclePainter(eye,pixels){
-  const frame=[];
-  // Recolor the existing rim; keep its size, eyebrow, beak and eye opening.
-  for(let y=18;y<=27;y++)for(let x=25;x<=33;x++){
-    const i=y*48+x,p=i*4;
-    if(!eye.mask.has(i)&&pixels[p+3]&&((pixels[p]===84&&pixels[p+1]===39)||(pixels[p]===173&&pixels[p+1]===60)))frame.push([x,y]);
-  }
-  return ctx=>{
-    const dot=(x,y,color)=>{if(!eye.mask.has(y*48+x)){ctx.fillStyle=color;ctx.fillRect(x,y,1,1);}};
-    frame.forEach(([x,y])=>dot(x,y,'#2f3e43'));
-    [[27,18],[28,18],[29,18],[30,18],[26,19],[25,20],[25,21],[25,22],[30,27]].forEach(([x,y])=>dot(x,y,'#d6b76c'));
-    [[28,18],[29,18],[25,20]].forEach(([x,y])=>dot(x,y,'#f4dfa5'));
-    // The hinge and small chain establish a monocle silhouette at mobile sizes.
-    for(let y=21;y<=23;y++)for(let x=34;x<=36;x++)dot(x,y,'#2f3e43');
-    dot(33,22,'#2f3e43');dot(35,22,'#e5c373');
-    [[35,24],[35,25],[35,26],[34,27],[34,28],[33,29],[32,29]].forEach(([x,y],i)=>{
-      dot(x+1,y,'#6d5734');dot(x,y,i%2?'#d6b76c':'#f4dfa5');
-    });
-  };
-}
-
-function createSmartEyePainter(eyes,width=48){
-  const shape=['.DDD.','DHDDD','DDDDD','DDDDD','DIIID','.DDD.'];
-  const colors={D:'#30251f',I:'#6b4428',H:'#fff6de'};
-  const dots=shape.flatMap((row,y)=>[...row].flatMap((kind,x)=>kind==='.'?[]:[{x,y,kind}]));
-  const geometry=eyes.map(eye=>{
-    const cells=[...eye.mask],xs=cells.map(i=>i%width),ys=cells.map(i=>Math.floor(i/width));
-    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-    return {...eye,minX,maxX,minY,maxY,ox:Math.round((minX+maxX-4)/2),oy:minY+1};
-  });
-  const fits=(eye,dx,dy)=>dots.every(d=>eye.mask.has((eye.oy+d.y+dy)*width+eye.ox+d.x+dx));
-  const safe=[];
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-    if(geometry.every(eye=>fits(eye,dx,dy)&&fits(eye,-dx,dy)&&fits(eye,dx,-dy)))safe.push({dx,dy});
-  }
-  let previous={dx:0,dy:0};
-  return function paintEyes(ctx,pose){
-    const wantedX=Math.abs(pose.lookX)<.43?0:pose.lookX,wantedY=Math.abs(pose.lookY)<.43?0:pose.lookY;
-    const score=p=>(p.dx-wantedX)**2+(p.dy-wantedY)**2+((p.dx===previous.dx&&p.dy===previous.dy)?-.035:0);
-    const offset=(safe.length?safe:[{dx:0,dy:0}]).reduce((a,b)=>score(a)<=score(b)?a:b);
-    previous=offset;
-    geometry.forEach((eye,index)=>{
-      const pixel=(x,y,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,1,1);};
-      for(const i of eye.mask)pixel(i%width,Math.floor(i/width),'#ead4a5');
-      for(const i of eye.mask)if(Math.floor(i/width)===eye.minY)pixel(i%width,eye.minY,'#dba961');
-      for(const d of dots)pixel(eye.ox+d.x+offset.dx,eye.oy+d.y+offset.dy,colors[d.kind]);
-      const close=pose.wink&&index===0?1:pose.blink;
-      if(close>=.85){
-        for(const i of eye.mask)pixel(i%width,Math.floor(i/width),'#ff7d1a');
-        const cy=Math.round((eye.minY+eye.maxY)/2);
-        for(let x=eye.minX+1;x<eye.maxX;x++){
-          const y=(x===eye.minX+1||x===eye.maxX-1)?cy-1:cy;
-          if(eye.mask.has(y*width+x))pixel(x,y,'#542714');
-        }
-      }else if(close>0){
-        const rows=Math.round(close*(eye.maxY-eye.minY+1));
-        for(const i of eye.mask)if(Math.floor(i/width)<eye.minY+rows)pixel(i%width,Math.floor(i/width),'#ff7d1a');
-        const edgeY=eye.minY+rows-1;
-        for(let x=eye.minX;x<=eye.maxX;x++)if(eye.mask.has(edgeY*width+x))pixel(x,edgeY,'#b85b20');
+  function tools(ctx) {
+    const squash=p.squash||0,lean=p.lean||0;
+    const dot=(x,y,ink,w=1,h=1)=>{
+      ctx.fillStyle=colors[ink];
+      const slide=(y<30?lean:0)+(y<=4?p.tuft||0:0);
+      const drop=y<30?squash:y<39?Math.max(0,squash-1):0;
+      ctx.fillRect(x+slide,y+drop,w,h);
+    };
+    const rows=(x,y,map,flip=false)=>{
+      for(let j=0;j<map.length;j++)for(let i=0;i<map[j].length;){
+        const ink=map[j][i];let end=i+1;
+        while(map[j][end]===ink)end++;
+        if(ink!=='.')dot(flip?47-x-end+1:x+i,y+j,ink,end-i);
+        i=end;
       }
-    });
-    return offset;
-  };
+    };
+    return {dot,rows};
+  }
+
+  function freeWing(t,p){
+    const {rows}=t;
+    if(p.adjust===2)return;
+    if(p.adjust||p.wing===1)rows(38,26,[
+      '.....kkk..','....kpttk.','...ktoook.','..ktooook.',
+      '.ktoooomk.','ooooooosk.','ooooomsk..','moomssk...','.sskkk....','..k.......'
+    ]);
+    else if(p.wing===2)rows(38,22,[
+      '.....kk..','....kptk.','...ktoook','..ktooook','..koomook',
+      '.ktoooosk','.koooomk.','ooooomsk.','oooomsk..','mmmskk...','sskk.....'
+    ]);
+    else if(p.wing===3)rows(37,20,[
+      '.....kkk..','....kpttk.','...ktoook.','...ktoook.','...ktoomk.',
+      '...ktoook.','..ktooomk.','..kooomsk.','.koooomk..','ooooomsk..',
+      'oooomsk...','mmmssk....','sskkk.....'
+    ]);
+  }
+  function openBook(t,p){
+    const {dot}=t;
+    const half=Math.round(4+9*p.bookOpen), start=24-half;
+    cradle(t,start);
+    for(let x=start;x<=23;x++){
+      const j=x-start, rise=Math.round(3*(j/half)**2);
+      for(const h of [x,47-x]){
+        dot(h,30+rise,'v',1,11);
+        dot(h,30+rise,'q',1,10);
+        dot(h,30+rise,'u',1,9);
+        dot(h,30+rise,x<23?'w':'p',1,8);
+        if(j>=2&&x<22&&j!==half-4){
+          dot(h,32+rise,'e');dot(h,34+rise,'e');
+          if(x<=20)dot(h,36+rise,'e');
+        }
+      }
+    }
+    dot(start-1,31,'v',1,10);dot(48-start,31,'v',1,10);
+    // The leaf bends as its free edge goes up, crosses the seam and settles.
+    // Keep the two grips in front, and the paper clear of the monocle.
+    if(p.pageFrame){
+      const t0=p.pageFrame/16, angle=Math.PI*t0;
+      const reach=Math.round(10*Math.cos(angle)), width=Math.abs(reach);
+      const curl=Math.sin(angle);
+      for(let x=0;x<=width;x++){
+        const u=x/Math.max(1,width), h=reach<0?23-x:24+x;
+        const y=32-Math.round(2*u+3*curl*u+curl*Math.sin(Math.PI*u));
+        dot(h,y,'a',1,9);
+        dot(h,y+1,x===width?'p':reach>=0?'f':'w',1,7);
+        if(x===width&&width>2)dot(h+(reach<0?-1:1),y+1,'g',1,8);
+        if(x>1&&x<width-1){dot(h,y+3,'e');dot(h,y+5,'e');}
+      }
+      if(width<3){dot(23,28,'g',3,11);dot(24,27,'f',1,11);}
+    }
+    grasp(t,start,false);
+    // The free wing nudges the page at the start, then lets it turn.
+    grasp(t,start,true,p.pageFrame&&p.pageFrame<6?1:0);
+  }
+  function down(t){
+    const {dot,rows}=t;
+    for(const x of [13,27])rows(x,43,['..kkkk..','.kzppzk.','kzykyypk','.kkkkkk.']);
+    // Outline of the torso under both wings, from y=6 to y=44.
+    const profile=[
+      21,18,16,14,13,12,11,10,9,9,8,8,7,7,
+      7,8,7,6,6,5,5,5,5,5,5,5,6,6,
+      7,7,7,8,8,9,10,11,13,16,19
+    ];
+    // Each sweep follows the curvature of the breast down to the feet.
+    const orange=[0,0,0,0,0,0,24,25,26,27,27,29,30,31,31,30,31,33,34,33,32,34,35,36,35,33,32,33,34,32,31,30,31,32,30,28,27,26,24,24,23,22];
+    const sienna=[0,0,0,0,0,0,0,30,31,32,33,34,35,35,36,37,36,37,38,39,39,38,37,39,40,40,39,38,37,38,38,37,36,35,36,35,33,32,31,30,29,28];
+    for(let i=0;i<profile.length;i++){
+      const y=i+6, x=profile[i];
+      dot(x,y,'k',48-2*x);
+      const l=Math.max(x+1,profile[i-1]??24,profile[i+1]??24);
+      for(let j=l;j<48-l;j++){
+        const edge=Math.min(j,47-j);
+        let ink='o';
+        if(y>=43-Math.max(0,17-edge)*.8-(j>18&&j<22||j>27&&j<31?1:0))ink='r';
+        else if(y>=sienna[j])ink='s';
+        else if(y>=orange[j]||j>=46-l&&y>13)ink='m';
+        else if(j===l&&y<27||y<11&&j<26)ink='t';
+        dot(j,y,ink);
+      }
+    }
+    // Small round side plumes roll into the crown, behind the central quiff.
+    rows(10,5,[
+      '....kkk....','..kkpttkk..','.ktooooookk','.ktoommmoot.',
+      '.kmrrsoooooo','.ksmoooooooo','..ktoooooooo','..oooooooooo'
+    ]);
+    rows(9,6,[
+      '....kkk....','..kktttk...','.ktoooookk.','.kmoommooot.',
+      '.ksrsooooooo','..kmoooooooo','..kmoooooooo'
+    ],true);
+    // Only the tip changes. The root and all pixels below it are shared.
+    rows(18,1,[
+      '.........kkk.....','.......kkpttk....','......kttookk....',
+      '.....ktoomk......','..kkktooomk.kk...','.kptttoomkkttk...',
+      '..ktoooomooomk...'
+    ]);
+    rows(18,8,['..omtooomoommoo..','.tooomooooomooo..','..otootoooootoo..','...oooooottooo...']);
+    // Deliberately uneven tufts and warm cheek lights.
+    rows(7,15,['...ttt..','..t.....','..t.....','..t.....']);
+    rows(5,21,['..kk...','.ktt...','ktt....','kto....']);
+    rows(5,21,['..kk...','.kom...','kmo....','kmo....'],true);
+    rows(10,23,['..tttt....','.tttttttt.','tttppptttt','.tttttttt.','...tt..t..']);
+    rows(18,27,['.tt....ttt..','...tttttttt.','....ttt..t..','.....t......']);
+  }
+  // The wrist stays within the silhouette even when the book is closed.
+  function grasp(t,edge,mirror,nudge=0){
+    t.rows(edge-3+nudge,32-nudge,[
+      '..kk..','.tookk','otoook','oooomk','momsk.','sssk..','rkk...'
+    ],mirror);
+  }
+  function cradle(t,edge){
+    const {rows,dot}=t;
+    for(const mirror of [false,true]){
+      rows(3,27,[
+        '..ktooo..','.ktooooo.','.koooooo.','ktoooooo.','ktoooooo.',
+        'kooooooo.','kooooooo.','kmoooooo.','.kmooooo.','.ksmoooo.',
+        '..ksmmoo.','...kksss.','.....kkk.'
+      ],mirror);
+      for(let x=7;x<edge;x++){
+        const col=mirror?47-x:x;
+        const arc=Math.round(2*(1-((x-7)/(edge-7))**2));
+        dot(col,31,'o',1,5+arc);
+        dot(col,36+arc,'m');
+        dot(col,37+arc,'s');
+        dot(col,38+arc,'r');
+      }
+    }
+  }
+  function pocketBook(t,lift=0,move=0){
+    const {rows}=t;
+    rows(10+move,29-lift,[
+      'vvvv....','vfffvvv.','vqeufffv','vnqvveev','vnxxnqv.',
+      'vnqqqnv.','vnqqxnv.','vnnxqnv.','vqqqnv..','vvvvv...','..rrr...'
+    ]);
+    if(move){
+      grasp(t,10+move,false);
+      grasp(t,10+move,true);
+      return;
+    }
+    // Keep the shoulder planted when Smart brings the book forward.
+    rows(3,26,[
+      '...ktooo..','..ktooo...','.ktoooo...','.koooo....','ktoooo....',
+      'ktoooo....','kooooo....','koooom....','kmooom....','.kmoos....',
+      '.ksmsr....','..ksrk....','...kkk....'
+    ]);
+    rows(7+move,29-lift,[
+      '.o.....','omm....','ooom...','oooom..','ooomsk.',
+      'moomsk.','smmsk..','srkk...','..k....'
+    ]);
+  }
+  function tuckedWing(t,p){
+    if(p.adjust||p.wing){freeWing(t,p);return;}
+    t.rows(3,25,[
+      '...kmo....','..kmooo...','..koooo...','.kmoooo...','.kooooos..',
+      'kmoooooms.','kmoooooms.','kmoooooms.','kmooooomr.','.koomoomr.',
+      '.kmomomsk.','..ksmmsk..','...kmsk...','....kkk...'
+    ],true);
+  }
+  function expression(t,p){
+    const {rows,dot}=t;
+    const reading=p.gazeSource==='book', greeting=p.gazeSource==='greeting';
+    const step=v=>v>.44?1:v<-.44?-1:0;
+    const dx=reading?(p.readX||0):greeting?0:step(p.lookX||0);
+    const dy=reading?1:greeting?0:step(p.lookY||0);
+    function eye(x,y,right){
+      const blink=!right&&p.wink?1:p.blink||0;
+      if(blink>=.83){
+        rows(x,y+2,p.sleeping?['k.....k','.kkkkk.']:['..kkk..','.k...k.','k.....k']);
+        return;
+      }
+      rows(x-1,y-1,[
+        '...ttt...','.tpppppt.','.peeeeep.','tpeeeeept','peeeeeeep',
+        'peeeeeeep','.peeeeep.','.tpeeept.','...ttt...'
+      ]);
+      rows(x+dx,y+dy,[
+        '..jjj..','.bwwbj.','jbwjjjd','jjjjjjd','ddddddd','.idddi.','..iai..'
+      ]);
+      if(!right&&dx===1)dot(x+7,y+dy+4,'p');
+      if(blink>.12){
+        const h=Math.round(7*blink);
+        dot(x-1,y-1,'o',9,h+1);dot(x,y-1+h,'k',7);
+      }
+    }
+    eye(14,18,false);eye(28,18,true);
+    if(!p.wink&&!greeting){
+      rows(11,13,[
+        '.tt.........','..pttttt....','..tttooooot.',
+        '..smooooooo.','...rrsmmmoo.','......rkkrs.'
+      ]);
+    }else rows(13,14,['..ttttt..','.srrrs...','sr....s..']);
+    rows(29,12,['....ttt.','...rkkk.','..rk....','.r......']);
+    rows(21,22,['.rrr.','rfpyg','kyyzk','.yyk.','.kzk.','..k..']);
+    // The lens has a lit upper bevel, a single dark lower edge and a brass hinge.
+    rows(26,16,[
+      '....jjjj....','..jjllbbjj..','.jh......bj.','.l........j.',
+      'bo........oj','jo........oj','jo........oj','jo........oj',
+      '.j........b.','.jb......bj.','..jjbbbljj..','....jjjj....'
+    ]);
+    if(dy>0)dot(30+dx,25,'t',3);
+    rows(34,21,[
+      '...jkg..','...juyk.','....kg..','....uyk.','....kg..',
+      '...uyk..','gg.kg...','uykpyk..','.kgkg...'
+    ]);
+    return {dx,dy};
+  }
+
+  const t=tools(ctx);
+  down(t);
+  if(p.bookPose==='open')openBook(t,p);
+  else if(p.bookPose==='carry'&&p.bookTravel>.05){
+    const move=Math.max(1,Math.round(p.bookTravel*10));
+    cradle(t,10+move);
+    pocketBook(t,Math.round(2*Math.sin(Math.PI*p.bookTravel)-p.bookTravel),move);
+  }else{
+    pocketBook(t,p.bookLift||0);
+    tuckedWing(t,p);
+  }
+  if(p.fluff){
+    for(const mirror of [false,true]){
+      t.rows(4,23,['.kmo.','ktooo','kmooo','.kmo.'],mirror);
+      t.rows(2,32,['.kmo.','ktooo','kmooo','.kmo.','..kk.'],mirror);
+    }
+    t.rows(17,33,['tm..to....ot.','.t..om..to.t.','....t....t...']);
+  }
+  const result=expression(t,p);
+  if(p.adjust===2){
+    t.rows(36,21,[
+      '..kk......','.kptkk....','ktoootkk..','kmoooootk.',
+      '.kmoooootk','.ksmooootk','..kssmmook','...rsmmoak',
+      '...omomsk.','....omsk..','....osk...'
+    ]);
+    const point=[[27,19],[28,18],[30,17],[32,17],[34,18]][p.glint||0];
+    t.dot(point[0],point[1],'f',2);
+    if(p.glint===2){t.dot(30,16,'f');t.dot(31,18,'w');}
+  }
+  return result;
 }
 
+function createSmartReadingPose(age){
+  const smooth=t=>t*t*(3-2*t);
+  if(age<520||age>=5080){
+    const t=Math.max(0,Math.min(1,age<520?age/520:(5600-age)/520));
+    return {bookPose:'carry',readStage:age<520?'bringing-book':'putting-away',
+      bookTravel:smooth(t),bookOpen:0,bookLift:Math.round(2*t),pageTurn:0,readX:t<.6?-1:0};
+  }
+  const open=smooth(Math.max(0,Math.min(1,(age-520)/480,(5080-age)/360)));
+  const pageTurn=age<1700||age>=3100?0:Math.min(4,Math.floor((age-1700)/350)+1);
+  const pageFrame=pageTurn?1+Math.floor((age-1700)*15/1400):0;
+  // Scan the spread, follow the loose corner across, then find the next line.
+  const readX=age<940?0:age<1340?-1:age<1480?0:age<2190?1:
+    age<2450?0:age<3370?-1:age<3670?0:age<4060?1:age<4420?-1:0;
+  return {bookPose:'open',readStage:age<1000?'opening':age>=4720?'closing':pageTurn?'turning-page':'reading',
+    bookTravel:1,bookOpen:open,bookLift:2,pageTurn,pageFrame,readX,
+    squash:age>=980&&age<1680||age>=3160&&age<4630?1:0,tuft:age>=2190&&age<2450?-1:0};
+}
+
+function smartGreeting(age){
+  // One small ballistic hop with the first wave. The second wave and wink
+  // happen after touchdown, with the feet planted on the same baseline.
+  if(age<125)return {action:'press',squash:age<55?1:2,tuft:-1};
+  const flight=(age-125)/455, airborne=flight<1;
+  const lift=airborne?-Math.round(4*4*flight*(1-flight)):0;
+  const wing=age<170?0:age<255?1:age<325?2:age<445?3:age<520?2:
+    age<650?1:age<735?2:age<900?3:age<990?2:age<1070?1:0;
+  const squash=airborne?0:age<660?2:age<725?1:0;
+  const tuft=age<270?-1:age<470?1:age<580?0:age<700?-1:age<850?1:0;
+  const bookLift=age<220?0:age<310?1:age<470?2:age<570?1:0;
+  return {action:age<255?'jump':age>=580&&age<700?'land':wing?'wave':'wink',
+    lift,wing,squash,tuft,bookLift,wink:age>=820&&age<1010};
+}
+
+function smartIdlePose(kind,age,side){
+  if(kind==='read')return {action:kind,...createSmartReadingPose(age)};
+  if(kind==='adjust')return {action:kind,adjust:age<220?1:age<1050?2:age<1300?1:0,
+    glint:Math.max(0,Math.min(4,Math.floor((age-400)/100))),tuft:age>300&&age<510?1:0};
+  if(kind==='curious'){
+    // A short double take. The eyes move before the feathers follow.
+    return {action:kind,lean:age>280&&age<1660?side:0,
+      tuft:age<280?0:age<480?-side:age<1270?side:age<1530?-side:0,
+      squash:age>1510&&age<1790?1:0,blink:age>=1570&&age<1690?1:0};
+  }
+  if(kind==='ruffle'){
+    const beat=Math.floor((age-230)/100);
+    const shake=beat>=0&&beat<6;
+    return {action:kind,tuft:shake?(beat%2?1:-1):0,fluff:shake&&beat%2===0,
+      squash:age<230||age>=830&&age<980?1:0,
+      bookLift:shake&&beat%2?1:0,blink:age>=170&&age<600?1:0};
+  }
+  if(kind==='doze'){
+    const dip=age<350?0:age<760?1:age<1210?2:age<1460?1:age<2110?2:age<2240?1:0;
+    return {action:kind,sleeping:true,squash:dip,tuft:dip?-1:age<2460&&age>=2240?1:0,
+      blink:age<210?0:age<560?.48:age<2090?1:age<2190?.5:age>2450&&age<2580?1:0};
+  }
+  return {};
+}
 
 function createSmartMotion({ mount, paint, onGreet = () => {} }) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const button = mount.matches('button') ? mount : mount.querySelector('button');
-  const ACTION_MS = 1360, READ_MS = 5600, ADJUST_MS = 1500;
-  let requestedMotion = true, focused = true, destroyed = false;
+  const ACTION_MS=1360;
+  const durations={read:5600,adjust:1500,curious:2400,ruffle:1350,doze:2850};
+  // Space out the longer animations with short, quiet gestures.
+  const sequence=['read','curious','adjust','ruffle','read','doze','adjust','curious','read','ruffle','adjust','doze'];
+  let next=0,side=1,interrupted=null;
+  let requestedMotion = true, focused = true, destroyed = false, suspended = false;
   let frame = 0, blinkTimer = 0, idleTimer = 0, previousTime = 0;
   let lookX = 0, lookY = 0, targetX = 0, targetY = 0;
   let blinkStart = null, blink = 0, actionStart = null, queued = false;
-  let idleStart = null, idleKind = null, nextIdle = 'read', firstIdle = true;
+  let idleStart = null, idleKind = null, firstIdle = true;
   let pressed = false, pointerId = null, greetings = 0, lastPose = null;
   let readCount = 0, adjustCount = 0, lastPointerMove = performance.now();
   let ambient = null, ambientUntil = 0, ambientConsumed = false;
@@ -387,40 +416,28 @@ function createSmartMotion({ mount, paint, onGreet = () => {} }) {
   let inView = initialBox.bottom > 0 && initialBox.top < (window.innerHeight || 800);
   let dialogOpen = document.body.classList.contains('dialog-open');
   const enabled = () => requestedMotion && !reduced.matches;
-  const active = () => !destroyed && enabled() && !document.hidden && focused && inView && !dialogOpen;
+  const active = () => !destroyed && !suspended && enabled() && !document.hidden && focused && inView && !dialogOpen;
 
+  function foldBook(book,t){
+    if(!book||t>=1)return {};
+    const fold=Math.max(0,book.bookOpen-t*2);
+    const travel=Math.min(1,book.bookTravel-Math.max(0,t*2-book.bookOpen));
+    if(fold>0)return {bookPose:'open',bookOpen:fold,bookTravel:1};
+    return travel>0?{bookPose:'carry',bookTravel:travel}:{};
+  }
   function actionPose(now) {
-    const rest = { action: 'idle', lift: 0, bookLift: 0, wing: 0, wink: false, pageTurn: 0, adjust: 0,
-      bookPose: 'side', readStage: 'none', bookTravel: 0, bookOpen: 0 };
-    if (actionStart === null) {
-      if (pressed) return { ...rest, action: 'press', lift: 1 };
-      if (idleStart !== null && idleKind === 'read') {
-        const age = Math.max(0, now - idleStart);
-        return { ...rest, action: 'read', ...createSmartReadingPose(age) };
-      }
-      if (idleStart !== null && idleKind === 'adjust') {
-        const age = Math.max(0, now - idleStart);
-        const adjust = age < 220 ? 1 : age < 1050 ? 2 : age < 1300 ? 1 : 0;
-        return { ...rest, action: 'adjust', adjust };
-      }
-      return rest;
+    const rest={action:'idle',lift:0,bookLift:0,wing:0,wink:false,pageTurn:0,adjust:0,
+      squash:0,tuft:0,lean:0,fluff:false,bookPose:'side',readStage:'none',bookTravel:0,bookOpen:0};
+    if(actionStart!==null||pressed){
+      const age=actionStart===null?0:Math.max(0,now-actionStart);
+      const pose={...rest,...smartGreeting(age)};
+      // A visitor can interrupt a page turn. Keep the same book in the wings
+      // and tuck it away during anticipation, before Smart leaves the ground.
+      Object.assign(pose,foldBook(interrupted,age/145));
+      return pose;
     }
-    const age = Math.max(0, now - actionStart);
-    if (age < 100) return { ...rest, action: 'press', lift: 1 };
-    if (age < 260) {
-      const t = (age - 100) / 160;
-      return { ...rest, action: 'jump', lift: -Math.round(4 * (1 - (1-t)**2)), bookLift: Math.round(2 * t) };
-    }
-    if (age < 800) {
-      const cycle=((age-260)/270)%1;
-      return { ...rest, action: 'wave', lift: -4, bookLift: 2, wing: Math.round(2*Math.sin(cycle*Math.PI)) };
-    }
-    if (age < 960) {
-      const t = (age - 800) / 160;
-      return { ...rest, action: 'land', lift: -Math.round(4 * (1 - t*t)), bookLift: Math.round(2 * (1-t)) };
-    }
-    if (age < 1040) return { ...rest, action: 'land', lift: 1 };
-    return { ...rest, action: 'wink', wink: age < 1240 };
+    if(idleStart!==null)return {...rest,...smartIdlePose(idleKind,Math.max(0,now-idleStart),side)};
+    return rest;
   }
   function directionTo(x, y) {
     const box = mount.getBoundingClientRect();
@@ -431,12 +448,15 @@ function createSmartMotion({ mount, paint, onGreet = () => {} }) {
   function gazeTarget(now) {
     if (actionStart !== null || pressed) return { x: 0, y: 0, source: 'greeting' };
     if (idleKind === 'read') return { x: 0, y: 1, source: 'book' };
+    if(idleKind==='curious'&&now-idleStart<1670)return {x:side,y:-.8,source:'curious'};
+    if(idleKind==='doze')return {x:0,y:now-idleStart<2110?1:0,source:'doze'};
     // Adjusting the monocle deliberately preserves awareness of the visitor.
-    if (idleKind !== 'adjust' && ambient && now < ambientUntil && now-lastPointerMove > 2500)
+    if (idleKind === null && ambient && now < ambientUntil && now-lastPointerMove > 2500)
       return { ...directionTo(ambient.x,ambient.y), source: 'ambient' };
     return { x: targetX, y: targetY, source: 'pointer' };
   }
   function render(now = performance.now(), force = false) {
+    if(suspended)return;
     const pose = { lookX, lookY, gazeSource: gazeTarget(now).source,
       blink: actionStart === null && idleStart === null && !pressed ? blink : 0,
       ...actionPose(now), readCount, adjustCount };
@@ -459,15 +479,18 @@ function createSmartMotion({ mount, paint, onGreet = () => {} }) {
   }
   function scheduleIdle() {
     if (idleTimer || !active() || actionStart !== null || idleStart !== null || pressed) return;
-    idleTimer = setTimeout(beginIdle, firstIdle ? 8000 + Math.random()*4000 : 18000 + Math.random()*14000);
+    idleTimer = setTimeout(()=>beginIdle(), firstIdle ? 8000 + Math.random()*4000 : 8300 + Math.random()*6000);
   }
-  function beginIdle() {
+  function beginIdle(requested) {
     idleTimer = 0;
     if (!active() || actionStart !== null || pressed) return;
-    clearBlink(); ambient = null; ambientUntil = 0;
-    idleKind = nextIdle; nextIdle = nextIdle === 'read' ? 'adjust' : 'read';
+    clearBlink(); ambient = null; ambientUntil = 0; interrupted=null;
+    idleKind=requested||sequence[next];
+    if(!requested)next=(next+1)%sequence.length;
+    if(idleKind==='curious')side=-side;
     idleStart = performance.now(); firstIdle = false;
-    if (idleKind === 'read') readCount++; else adjustCount++;
+    if (idleKind === 'read') readCount++;
+    if (idleKind === 'adjust') adjustCount++;
     render(idleStart, true); queue();
   }
   function beginBlink() {
@@ -481,10 +504,11 @@ function createSmartMotion({ mount, paint, onGreet = () => {} }) {
     const dt = previousTime ? Math.min(64, Math.max(1, now - previousTime)) : 16;
     previousTime = now;
     if (actionStart !== null && now - actionStart >= ACTION_MS) {
+      interrupted=null;
       if (queued) { actionStart = now; queued = false; }
       else { actionStart = null; scheduleBlink(); scheduleIdle(); }
     }
-    if (idleStart !== null && now - idleStart >= (idleKind === 'read' ? READ_MS : ADJUST_MS)) {
+    if (idleStart !== null && now - idleStart >= durations[idleKind]) {
       idleStart = null; idleKind = null; scheduleBlink(); scheduleIdle();
     }
     if (ambient && now >= ambientUntil) { ambient = null; ambientUntil = 0; }
@@ -506,7 +530,7 @@ function createSmartMotion({ mount, paint, onGreet = () => {} }) {
   function reset() {
     cancelAnimationFrame(frame); frame = 0; clearBlink(); clearIdle(); previousTime = 0;
     lookX = lookY = targetX = targetY = 0;
-    actionStart = null; queued = false; pressed = false; pointerId = null;
+    actionStart = null; queued = false; pressed = false; pointerId = null; interrupted=null;
     render(performance.now(), true);
   }
   function refresh() { reset(); scheduleBlink(); scheduleIdle(); }
@@ -528,21 +552,24 @@ function createSmartMotion({ mount, paint, onGreet = () => {} }) {
     // A direct interaction repairs stale focus state in embedded browsers.
     focused = true;
     if (!active()) return;
+    interrupted=idleKind==='read'?lastPose:null;
     clearIdle(); pressed = true; pointerId = event.pointerId ?? null;
     clearBlink(); render(performance.now(), true);
   }
   function release(event) {
     if (!pressed || (pointerId !== null && event.pointerId !== undefined && event.pointerId !== pointerId)) return;
     pressed = false; pointerId = null;
+    if(event.type==='pointercancel'||(event.target&&button&&!button.contains?.(event.target)))interrupted=null;
     render(performance.now(), true); scheduleBlink(); scheduleIdle(); queue();
   }
   function greet() {
-    if (destroyed) return;
+    if (destroyed || suspended) return;
+    if(idleKind==='read')interrupted=lastPose;
     greetings++; onGreet();
     if (document.hidden) return;
     focused = true; pressed = false; pointerId = null;
     clearIdle();
-    if (!active()) { render(performance.now(), true); return; }
+    if (!active()) { interrupted=null;render(performance.now(), true); return; }
     clearBlink();
     if (actionStart !== null) queued = true;
     else { actionStart = performance.now(); render(actionStart, true); }
@@ -583,14 +610,28 @@ function createSmartMotion({ mount, paint, onGreet = () => {} }) {
   reduced.addEventListener('change', refresh);
   render(performance.now(), true); scheduleBlink(); scheduleIdle();
   return {
+    bookHandoff(){
+      if(idleKind!=='read')return null;
+      const book=lastPose;
+      return age=>foldBook(book,age/400);
+    },
+    // Only the separate local motion sheet opts into direct playback.
+    ...(window.location&&['localhost','127.0.0.1'].includes(window.location.hostname)&&
+        new URLSearchParams(window.location.search).has('smart-departure-preview')?{
+      preview(kind){
+        if(suspended||destroyed||!Object.hasOwn(durations,kind))return;
+        focused=true;reset();beginIdle(kind);
+      }
+    }:{}),
     setMotion(value) { if (!destroyed) { requestedMotion = Boolean(value); refresh(); } },
+    setSuspended(value) { if (!destroyed) { suspended = Boolean(value); refresh(); } },
     greet,
     state() {
       return { enabled: enabled(), requestedMotion, reducedMotion: reduced.matches,
         lookX, lookY, gazeSource: gazeTarget(performance.now()).source, blink, blinking: blink > 0,
         ...actionPose(performance.now()), queued, pressed, waving: actionStart !== null,
         reading: idleKind === 'read', adjusting: idleKind === 'adjust', readCount, adjustCount, greetings,
-        hidden: document.hidden, focused, inView, destroyed };
+        hidden: document.hidden, focused, inView, destroyed, suspended };
     },
     destroy() {
       if (destroyed) return;
