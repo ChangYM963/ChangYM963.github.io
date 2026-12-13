@@ -5,7 +5,7 @@
 
   const mount=document.getElementById('parrot-mount');
   if(!mount)return;
-  mount.innerHTML='<style>.mascot-corner.smart-choosing #parrot-message, .mascot-corner.smart-on-stage #parrot-message, .mascot-corner.smart-on-stage .pet-name, .mascot-corner.smart-on-stage .smart-ground, .mascot-corner.smart-on-stage .smart-pixel-canvas {visibility:hidden} .smart-outing{ position:absolute;z-index:2;display:block;max-width:none;max-height:none; border:0;box-shadow:none;background:transparent;image-rendering:pixelated; touch-action:manipulation;cursor:pointer; } .smart-outing[hidden]{display:none} #smart-picker { --trim:#dda57d; --warm:#c44918; --pale:#fff3e5; z-index:80;position:fixed; font:15px/1.25 var(--pixel,monospace); color:#382d25;background:#fffefb; width:min(304px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px); overscroll-behavior:contain;overflow:auto; padding:0;border:2px solid #874523; box-shadow:3px 3px #e8aa75,6px 6px #6d391818; isolation:isolate;text-align:left; } #smart-picker[hidden],#smart-picker [hidden]{display:none!important} #smart-picker button { display:flex;align-items:center;justify-content:center; font:inherit;letter-spacing:0;text-align:center;touch-action:manipulation; cursor:pointer;color:inherit;border:0;padding:0; background:transparent;min-height:38px;min-width:38px; } #smart-picker button:hover,#smart-picker button:focus-visible { color:#9b3309;background:#ffead4; } #smart-picker button:focus-visible {outline:2px solid #b74713;outline-offset:-3px} #smart-picker button:active{background:#ffdcba} #smart-picker .smart-bar{display:flex;align-items:center;border-bottom:1px solid var(--trim);background:#fff8ed;min-height:40px} #smart-picker svg{width:16px;height:16px} #smart-picker .smart-bar button{color:#874523} #smart-heading{font-size:17px;flex:1;padding-inline:5px;white-space:nowrap} #smart-picker:lang(zh) #smart-heading{font-size:16px} #smart-picker #smart-heading{padding-left:16px} #smart-picker #smart-heading::before{ content:\'\';display:inline-block;vertical-align:middle;margin:-7px 16px 0 0; width:5px;height:5px;background:#d84e14; box-shadow:5px 0 #ffb773,0 5px #ff9146,5px 5px #e5601b; } #smart-picker canvas{display:block;image-rendering:pixelated;pointer-events:none} #smart-picker .smart-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px} #smart-picker .smart-options button{flex-direction:column;padding:5px 2px;gap:4px;min-width:0} #smart-picker .smart-options canvas{width:44px;max-width:100%;height:auto} #smart-picker .smart-options button:nth-child(-n+6){padding:0 1px 6px;gap:1px} #smart-picker .smart-options button:nth-child(n+4):nth-child(-n+6){border-bottom:2px solid #f2e3d3} #smart-picker .smart-options button:nth-child(-n+6) canvas{width:100%} #smart-picker .smart-options button:nth-child(-n+6):hover{border-color:#d65e20} @media(pointer:coarse){#smart-picker button{min-height:44px;min-width:44px}} @media(prefers-reduced-motion:no-preference){ body:not(.motion-off) #smart-picker:not([hidden]){animation:smart-pop .14s ease-out} @keyframes smart-pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}} }.pixel-parrot-button{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;overflow:visible;-webkit-tap-highlight-color:transparent}.pixel-parrot-button:focus-visible{outline:2px solid #c95429;outline-offset:5px}.smart-pixel-canvas{position:relative;z-index:1;display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;will-change:transform}.smart-ground{position:absolute;bottom:3%;left:36%;width:28%;height:2px;background:#806b47;opacity:.12;pointer-events:none}</style><button type="button" class="pixel-parrot-button" aria-label="Play with Smart" title="Play with Smart"><span class="smart-ground" aria-hidden="true"></span><canvas class="smart-pixel-canvas" width="48" height="48" aria-hidden="true"></canvas></button>';
+  mount.innerHTML='<style>.mascot-corner.smart-choosing #parrot-message, .mascot-corner.smart-on-stage #parrot-message, .mascot-corner.smart-on-stage .pet-name, .mascot-corner.smart-on-stage .smart-ground, .mascot-corner.smart-on-stage .smart-pixel-canvas {visibility:hidden} .smart-outing{ position:absolute;z-index:2;display:block;max-width:none;max-height:none; border:0;box-shadow:none;background:transparent;image-rendering:pixelated; touch-action:manipulation;cursor:pointer; } .smart-outing[hidden]{display:none} #smart-picker { --trim:#dda57d; --warm:#c44918; --pale:#fff3e5; z-index:80;position:fixed; font:15px/1.25 var(--pixel,monospace); color:#382d25;background:#fffefb; width:min(304px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px); overscroll-behavior:contain;overflow:auto; padding:0;border:2px solid #874523; box-shadow:3px 3px #e8aa75,6px 6px #6d391818; isolation:isolate;text-align:left; } #smart-picker[hidden],#smart-picker [hidden]{display:none!important} #smart-picker button { display:flex;align-items:center;justify-content:center; font:inherit;letter-spacing:0;text-align:center;touch-action:manipulation; cursor:pointer;color:inherit;border:0;padding:0; background:transparent;min-height:38px;min-width:38px; } #smart-picker button:hover,#smart-picker button:focus-visible { color:#9b3309;background:#ffead4; } #smart-picker button:focus-visible {outline:2px solid #b74713;outline-offset:-3px} #smart-picker button:active{background:#ffdcba} #smart-picker .smart-bar{display:flex;align-items:center;border-bottom:1px solid var(--trim);background:#fff8ed;min-height:40px} #smart-picker svg{width:16px;height:16px} #smart-picker .smart-bar button{color:#874523} #smart-heading{font-size:17px;flex:1;padding-inline:5px;white-space:nowrap} #smart-picker:lang(zh) #smart-heading{font-size:16px} #smart-picker #smart-heading{padding-left:16px} #smart-picker #smart-heading::before{ content:\'\';display:inline-block;vertical-align:middle;margin:-7px 16px 0 0; width:5px;height:5px;background:#d84e14; box-shadow:5px 0 #ffb773,0 5px #ff9146,5px 5px #e5601b; } #smart-picker canvas{display:block;image-rendering:pixelated;pointer-events:none} #smart-picker .smart-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px} #smart-picker .smart-options button{flex-direction:column;padding:5px 2px;gap:4px;min-width:0} #smart-picker .smart-options canvas{width:44px;max-width:100%;height:auto} #smart-picker .smart-options .smart-scene{padding:0 1px 6px;gap:1px} #smart-picker .smart-options .smart-scene:nth-last-child(n+7):nth-last-child(-n+9){border-bottom:2px solid #f2e3d3} #smart-picker .smart-options .smart-scene canvas{width:100%} #smart-picker .smart-options .smart-scene:hover{border-color:#d65e20} #smart-picker [data-choice=taekwondo]:lang(en){font-size:14px} @media(max-height:510px){ #smart-picker .smart-options canvas{width:34px} #smart-picker .smart-options .smart-scene canvas{width:69px} #smart-picker .smart-options button{padding:2px 0;gap:1px} } @media(pointer:coarse){#smart-picker button{min-height:44px;min-width:44px}} @media(prefers-reduced-motion:no-preference){ body:not(.motion-off) #smart-picker:not([hidden]){animation:smart-pop .14s ease-out} @keyframes smart-pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}} }.pixel-parrot-button{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;overflow:visible;-webkit-tap-highlight-color:transparent}.pixel-parrot-button:focus-visible{outline:2px solid #c95429;outline-offset:5px}.smart-pixel-canvas{position:relative;z-index:1;display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;will-change:transform}.smart-ground{position:absolute;bottom:3%;left:36%;width:28%;height:2px;background:#806b47;opacity:.12;pointer-events:none}</style><button type="button" class="pixel-parrot-button" aria-label="Play with Smart" title="Play with Smart"><span class="smart-ground" aria-hidden="true"></span><canvas class="smart-pixel-canvas" width="48" height="48" aria-hidden="true"></canvas></button>';
   const canvas=mount.querySelector('canvas'),ctx=canvas.getContext('2d'),ground=mount.querySelector('.smart-ground');
   ctx.imageSmoothingEnabled=false;
   const useChinese=/^zh/i.test(navigator.language || document.documentElement.lang);
@@ -89,21 +89,23 @@ function installSmartPicker({mount,motion,useChinese}){
   const tr=(en,zh)=>useChinese?zh:en;
   const options=[
     ['lab','Lab','做实验'],['astro','Stargaze','天文观测'],['catch','Catch','接纸飞机'],
+    ['code','Code','编程'],['love','Love','恋爱'],['taekwondo','Taekwondo','跆拳道'],
     ['ski','Ski','滑雪'],['swim','Swim','游泳'],['fish','Fish','钓鱼'],
     ['wave','Wave','打招呼'],['read','Read','看书'],['adjust','Monocle','扶眼镜'],
     ['curious','Peek','好奇张望'],['ruffle','Fluff','抖羽毛'],['doze','Nap','打个盹']
   ];
-  const samples={lab:4.05,astro:3.97,catch:3.10,ski:1.86,swim:5,fish:4.85};
+  const samples={lab:4.05,astro:3.97,catch:3.10,code:3.42,love:3.85,taekwondo:4.72,ski:1.86,swim:5,fish:4.85};
   const label=tr('Play with Smart','和 Smart 一起玩');
   const panel=document.createElement('section');
   panel.id='smart-picker';panel.lang=useChinese?'zh-CN':'en';panel.hidden=true;
   panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','smart-heading');
   panel.setAttribute('data-reading-surface','');
-  const choice=([name,en,zh])=>'<button type="button" data-choice="'+name+'" title="'+tr(zh,en)+'"><canvas aria-hidden="true" width="'+(samples[name]?144:48)+'" height="'+(samples[name]?88:48)+'"></canvas><span>'+tr(en,zh)+'</span></button>';
+  const choice=([name,en,zh])=>'<button type="button" data-choice="'+name+'"'+(samples[name]?' class="smart-scene"':'')+' title="'+tr(zh,en)+'"><canvas aria-hidden="true" width="'+(samples[name]?144:48)+'" height="'+(samples[name]?88:48)+'"></canvas><span>'+tr(en,zh)+'</span></button>';
   panel.innerHTML='<div class="smart-bar"><span id="smart-heading">'+label+'</span>'+
     '<button type="button" data-command="close" aria-label="'+tr('Close','关闭')+'"><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 3h2v2h2v2h2V5h2V3h2v2h-2v2H9v2h2v2h2v2h-2v-2H9V9H7v2H5v2H3v-2h2V9h2V7H5V5H3Z"/></svg></button></div>'+
     '<div class="smart-options">'+options.map(choice).join('')+'</div>';
   const grid=panel.querySelector('.smart-options');
+  grid.querySelector('[data-choice="taekwondo"]').title=tr('Double back kick','双后踢');
   anchor.title=label;
   anchor.setAttribute('aria-label',label);
   anchor.setAttribute('aria-haspopup','dialog');
@@ -180,7 +182,9 @@ function installSmartPicker({mount,motion,useChinese}){
     if(!offset)return;
     e.preventDefault();
     const buttons=[...grid.querySelectorAll('button')];
-    focus(buttons[(buttons.indexOf(current)+offset+buttons.length)%buttons.length]);
+    const next=buttons[(buttons.indexOf(current)+offset+buttons.length)%buttons.length];
+    focus(next);
+    next.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   function outside(e){
     if((!panel.hidden||outing.active())&&!panel.contains(e.target)&&!anchor.contains(e.target))close();
@@ -205,7 +209,7 @@ function installSmartPicker({mount,motion,useChinese}){
 function smartTerrainBox({home,copyRight,copyBottom,left,right,top,bottom,kind}){
   // The 48px home portrait occupies [87,15] through [134,62] on the
   // activity raster. Align the toes, not the edges of the empty canvas.
-  if(kind==='lab'||kind==='astro'||kind==='catch'){
+  if(smartAtHomeScale(kind)){
     const unit=home.width/48,w=home.width*3,h=Math.round(unit*88);
     const originX=home.left-87*unit,originY=home.bottom-63*unit;
     const x=Math.round(Math.max(left,Math.min(originX,right-w)));
@@ -213,9 +217,10 @@ function smartTerrainBox({home,copyRight,copyBottom,left,right,top,bottom,kind})
     // rightmost three quarters, without changing the size of a single cell.
     const compact=x<copyRight+10&&x+36*unit>=copyRight+8;
     const below=!compact&&x<copyRight+10;
-    // Only rows 9 to 68 have ink. On narrow screens extend the grid below
-    // the intro, with the same portrait scale on its way down and back.
-    const y=Math.round(below?copyBottom+7-unit*8:Math.max(originY,top-9*unit));
+    // The airborne double kick reaches row 4. Reserve its headroom even
+    // when the canvas has to sit just below the last line on a phone.
+    const inkTop=kind==='taekwondo'?4:9;
+    const y=Math.round(below?copyBottom+7-unit*(inkTop-1):Math.max(originY,top-inkTop*unit));
     const room=Math.max(0,Math.ceil(y+70*unit-bottom));
     return {x,y,w,h,room,below,compact,grounded:true,originX,originY};
   }
@@ -249,7 +254,10 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
     fish:tr('Tap to tug the line','点一下，提鱼竿'),
     lab:tr('Tap to make bubbles','点一下，冒泡泡'),
     astro:tr('Tap to switch constellations','点一下，换个星座'),
-    catch:tr('Tap to highlight the chart','点一下，点亮图表')
+    catch:tr('Tap to highlight the chart','点一下，点亮图表'),
+    code:tr('Tap to summon a bug','点一下，放出小虫'),
+    love:tr('Tap for more hearts','点一下，送出爱心'),
+    taekwondo:tr('Double back kick · Tap for stars','双后踢 · 点一下，踢出星星')
   };
   const duration=7.2;
   let travel=.48;
@@ -273,7 +281,7 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
       }
     }
     const bottom=about?.getBoundingClientRect().top??home.bottom+24;
-    const portrait=kind==='lab'||kind==='astro'||kind==='catch';
+    const portrait=smartAtHomeScale(kind);
     const right=portrait?Math.min(document.documentElement.clientWidth-2,container.right+24):
       Math.min(document.documentElement.clientWidth-5,container.right+10);
     const box=smartTerrainBox({
@@ -355,9 +363,10 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
     if(ready){
       if(grounded){
         field.style.transform='';
-        field.style.clipPath=run.compact?'inset(8% 0 19% 25%)':'inset(8% 0 19%)';
+        const top=kind==='taekwondo'?'3%':'8%';
+        field.style.clipPath='inset('+top+' 0 19% '+(run.compact?'25%':'0')+')';
       }
-      render(kind,time,kick,run.choice,run.route?.claimed?run.route.contact:0,run.compact);
+      render(kind,time,kick,run.choice,run.route?.claimed?run.route.contact:0,run.compact,run.variant);
       ctx.drawImage(raster,0,0,w,h);
     }
     // The surface assembles from the grid underneath Smart, then breaks
@@ -410,7 +419,8 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
     stop();
     const still=!motion.state().enabled;
     const start=performance.now();
-    run={...measure(kind),kind,start,still,choice:0,last:-Infinity,tap:-Infinity,oldPadding:about?.style.paddingTop};
+    run={...measure(kind),kind,start,still,choice:0,variant:still?1:Math.random(),
+      last:-Infinity,tap:-Infinity,oldPadding:about?.style.paddingTop};
     travel=run.below ? .7 : .48;
     field.style.transform=field.style.clipPath='';
     if(!still&&kind==='catch'){
@@ -503,10 +513,42 @@ function paintTurnedFace(rows,a,p){
   else if(a===3)rows(38,21,['.kkkkk.','kupyzyk','kyyyyyk','kyyzzk.','.kzzk..','..kk...']);
   else rows(a===4?40:41,20,['.kkk...','kfpykk.','kpyyyyk','kyyyzzk','kyykkk.','.zzk...','.kk....']);
 }
+// Continue the profile past 90°. The beak disappears first, then the
+// monocle narrows to its bright rim as the nape comes into view.
+function paintRearQuarter(rows,p){
+  const back=p.away;
+  rows(24,12,['...LHHLL..','...LLL....','..S.......','....LL....']);
+  rows(17,21,['..LLHLL...','.LLHHLL...','..LLL...LL','S......LL.','......S...']);
+  rows(23,27,['....LLL....','...LHHLLLL.','.LLL.LLL...','..S....S...']);
+  rows(10,29,['.LHHLL.....','L.LLL.LLL..','...S.LHL...','S...LLL..S.','..S....SS..']);
+  if(back===4)return;
+  if(back===1){
+    rows(43,21,['.kkk.','kpyyk','kyyzk','kzzk.','.kk..']);
+    rows(35,14,['.rrk...','...kkk.','.....r.']);
+    rows(34,17,nearEye);
+    if(p.blink>.6)rows(35,20,['..kkk..','.k...k.','k.....k']);
+    else rows(36,18+Math.sign(p.lookY||0),pupil);
+    rows(33,15,['...jjjjj...','..jhhllbj..','.jh......j.','jl.......bj',
+      'j........bj','j........bj','j........bj','j........bj','jb.......bj',
+      '.b......bj.','.jb....bbj.','..jjbbbj...','....jj.....']);
+  }else if(back===2){
+    rows(37,14,['.rrkk.','....r.']);
+    rows(36,16,['..jjjjj..','.jhlbbbj.','jhpeeeebj','jleeeeebj','jpeeeeebj',
+      'jpeeeeebj','jpeeeeebj','jpeeeeebj','jpeeeeebj','jbpeeepbj','.jbbbbbj.','..jjjjj..']);
+    if(p.blink>.6)rows(38,19,['ooooo','ookko','okook','koooo','ooooo','ooooo']);
+    else rows(39,p.lookY>0?20:18,['.ii.','idwi','iddw','iddi','iddi','.ii.']);
+  }else{
+    rows(39,17,['.jjj..','jhbbj.','jlebjj','jbedbj','jbewbj','jbedbj','jbedbj','jbedbj','.jpbj.','..jj..']);
+  }
+  const hinge=back===1?33:back===2?36:39;
+  rows(hinge-5,22,['....kg','...kuy','...uyk','..ku..','..uy..','.kgk..','uy....','k.....']);
+  if(p.glint)rows(hinge+1,18,['.w.','pwp','.w.']);
+}
 function paintSportPose(t,p,down,expression){
   const {rows}=t,a=p.angle||0;
-  if(a>=2)rows([0,0,4,2,0,0][a],29,sideTail);
+  if(a>=2)rows(p.away?4*p.away:[0,0,4,2,0,0][a],29,sideTail);
   down(t);
+  if(p.away)return paintRearQuarter(rows,p);
   if(!p.hideWings){
     const wing=['...kkooo...','..ktoooo...','.kkoLooo...','.koLLLoo...',
       'kkoLHLoos..','kkoooooom..','kkoooooom..','kkooooomm..',
@@ -522,6 +564,9 @@ function paintSportPose(t,p,down,expression){
   paintTurnedFace(rows,a,p);
 }
 
+function smartAtHomeScale(kind){
+  return ['lab','astro','catch','code','love','taekwondo'].includes(kind);
+}
 function makeSmartStage(canvas){
   const ctx=canvas.getContext('2d');
   const layer=document.createElement('canvas');
@@ -550,6 +595,8 @@ function makeSmartStage(canvas){
   }
   function bird(cx,floorY,p={}){
     paintSmartSprite(painter,{...p,sport:true,noFeet:!!p.hideFeet});
+    // Uniform and wings share the torso's integer raster and pivot.
+    if(p.outfit)p.outfit(painter);
     if(stage.grounded&&p.tilt&&!p.hideFeet&&round(floorY)===62){
       // When the head leans over the desk, the toes still lie flat.
       ctx.drawImage(layer,0,43,48,4,round(cx)-24,58,48,4);
@@ -564,13 +611,15 @@ function makeSmartStage(canvas){
   }
   let star;
   const stage={ctx,rect,line,bird};
-  const scenes={ski:paintSki,swim:paintSwim,fish:paintFish,lab:paintLab,astro:paintAstro,catch:paintCatch};
-  return (kind,seconds,kick=0,choice=0,handoffUntil=0,compact=false)=>{
+  const scenes={ski:paintSki,swim:paintSwim,fish:paintFish,lab:paintLab,astro:paintAstro,catch:paintCatch,
+    code:paintCode,love:paintLove,taekwondo:paintTaekwondo};
+  return (kind,seconds,kick=0,choice=0,handoffUntil=0,compact=false,variant=1)=>{
     ctx.clearRect(0,0,canvas.width,canvas.height);
     // Cursor Grid loads after Smart. Resolve its shared art on the first action.
     const ink=globalThis.academicSmartInk;
     stage.kick=kick;stage.choice=choice;stage.compact=compact;
-    stage.grounded=kind==='lab'||kind==='astro'||kind==='catch';
+    stage.grounded=smartAtHomeScale(kind);
+    stage.variant=variant;
     stage.plane=(x,y,angle)=>{
       if(seconds>=handoffUntil)ink?.drawFoldedPlane(ctx,x,y,angle);
     };
@@ -1578,6 +1627,884 @@ function paintCatch(stage,t){
   if(kick>0){
     glint(x+22,floor-38-5*kick,kick);
     glint(x+26,floor-25-5*kick,kick*.8);
+  }
+}
+
+// A seated debugging session on the same 144 x 88 grid as the homepage.
+// Facing left is positive yaw. The head leads the backrest by a few frames.
+function smartCodePose(t,compact=false){
+  const ramp=(a,b)=>{const p=Math.max(0,Math.min(1,(t-a)/(b-a)));return p*p*(3-2*p);};
+  const seat=ramp(.12,.57)-ramp(6.5,6.96);
+  const center=compact?90:72;
+  const slide=ramp(.12,.94)-ramp(6.35,7.11);
+  const roll=ramp(.6,1.12)-ramp(4.83,5.34);
+  const reach=ramp(.66,1.16)-ramp(4.65,5.03);
+  const fixed=ramp(4.60,4.81);
+  const swivel=ramp(4.99,5.89);
+  const yaw=Math.PI*(ramp(.3,1.1)-swivel);
+  const scan=ramp(1.92,2.29)-ramp(2.69,3.01);
+  const heading=Math.round(8*(ramp(.02,.9)-ramp(4.88,5.75))+scan);
+  const chairX=111+Math.round((center-111)*slide);
+  const depth=Math.round(2*(seat-roll));
+  return {seat,reach,fixed,yaw,heading,chairX,center,depth};
+}
+
+function paintCode(stage,t){
+  const {ctx,rect,line,bird,kick=0,choice=0,variant=1,compact}=stage;
+  const {round,abs,min,max,sin,cos}=Math;
+  const phase=(a,b)=>min(1,max(0,(t-a)/(b-a)));
+  const ease=(a,b)=>{const p=phase(a,b);return p*p*(3-2*p);};
+  const arc=(a,b)=>{const p=phase(a,b);return 4*p*(1-p);};
+  const {seat,reach,fixed,yaw,heading,chairX,center,depth}=smartCodePose(t,compact);
+  const desk=ease(.02,.4)-ease(6.71,7.18);
+  const chair=ease(.12,.5)-ease(6.57,7.01);
+  const screens=ease(.38,.85)-ease(6.30,6.71);
+  // Every run shows the error on screen. The occasional runaway bug and
+  // the tap response are extra beats, independent of the repair timeline.
+  const escaped=max(kick,variant<.2?arc(3.19,4.25):0)*screens;
+  const startle=max(kick,variant<.2?arc(3.22,3.74):0)*reach;
+  const press=arc(4.27,4.56);
+  const typing=(ease(1,1.26)-ease(4.19,4.39))*(1-.84*escaped);
+  const beat=sin(t*24+sin(7*t)*1.65)*typing;
+  const cx=chairX;
+  const feet=62+depth-round(6*seat+1.25*arc(.19,.55)+1.3*arc(6.49,6.85));
+  const turn=min(5,heading),away=max(0,heading-5);
+  const lookDown=(t>1.62&&t<1.92)||(t>2.88&&t<3.28)||press>.1;
+  const tilt=round(-reach*(2+beat+4*press)+6*startle+3*arc(5.17,5.73)-3*arc(5.74,6.16));
+  const nod=round(arc(.54,.79)+press+2*arc(5.74,6.06)+arc(6.89,7.14));
+  // Keep the main display, keyboard, swivel axis and table on one centerline.
+  const span=compact?50:59,left=center-span,right=center+span;
+  const mainW=compact?61:75,mainX=center-(mainW-1)/2;
+  const statusX=mainX+mainW+2,statusW=compact?15:17;
+  const bugX=statusX+Math.floor(statusW/2);
+  const oak='#844428',grain='#bd6a34',honey='#f9b863',cream='#fff6d8';
+  const navy='#202c40',rim='#364558',slate='#61778b',silver='#a4bdc7',glass='#19283b';
+  const mint='#78ecc3',coral='#ff786b',sky='#8bc4ff',gold='#ffcd68',violet='#cdb1ff';
+  const teal='#31575b',jade='#4c8380',foam='#80b4a0',dark='#233c43';
+  function layer(alpha,paint){
+    if(alpha<=0)return;
+    ctx.save();ctx.globalAlpha=alpha;paint();ctx.restore();
+  }
+  // Two steps at each corner, drawn at native resolution.
+  function box(x,y,w,h,color){
+    rect(x+1,y,w-2,h,color);rect(x,y+1,w,h-2,color);
+  }
+  function sparkle(x,y,size){
+    const r=round(size);
+    if(r<1)return;
+    rect(x-r,y,2*r+1,1,'#fa9b39');rect(x,y-r,1,2*r+1,'#fa9b39');rect(x,y,1,1,cream);
+  }
+  function furniture(){
+    const drop=round((1-desk)*8);
+    for(let j=0;j<3;j++)for(let x=left+4*j;x<right-9;x+=12){
+      const v=(x*13+j*7)%17;
+      if(v>=3)rect(x,60+j*3,11,2,v<9?'#ecc99c4d':'#ca956e33');
+    }
+    // Table legs, front rail and a chamfered maple slab. Monitor bases
+    // sit on the back row, the keyboard sits at the front edge.
+    for(const x of [left+8,right-12]){
+      rect(x-3,62,12,2,'#8c593543');
+      rect(x,53+drop,5,10-drop,oak);
+      rect(x+1,54+drop,3,8-drop,grain);
+      rect(x+1,54+drop,1,8-drop,honey);
+    }
+    for(let j=0;j<=9;j++){
+      const x=left+round((9-j)*.48),y=42+j+drop;
+      rect(x,y,2*(center-x)+1,4,oak);
+      rect(x+1,y,2*(center-x)-1,1,j===9?cream:j===1?honey:'#ffdc98');
+      rect(x+1,y+1,1,2,grain);
+      rect(2*center-x-1,y+1,1,2,grain);
+    }
+    rect(left+1,52+drop,2*span-1,2,honey);
+    rect(left+1,54+drop,2*span-1,1,grain);
+    for(const x of [left+9,left+26,right-27,right-10])rect(x,53+drop,2,1,'#bb662e');
+  }
+  function monitor(x,y,w,h){
+    const center=x+Math.floor(w/2),bottom=y+h;
+    rect(center-7,44,15,1,'#cb8543');
+    rect(center-2,bottom,4,44-bottom,rim);rect(center-1,bottom,2,43-bottom,silver);
+    rect(center-5,42,11,2,navy);rect(center-4,42,8,1,silver);
+    box(x,y,w,h,navy);
+    rect(x+1,y+1,w-2,h-2,slate);
+    rect(x+1,y+2,w-2,h-3,rim);
+    rect(x+2,y+2,w-4,h-5,glass);
+    rect(center-2,bottom-2,4,1,slate);rect(x+w-4,bottom-2,1,1,mint);
+  }
+  function dashboard(){
+    const x=mainX-2-statusW,w=statusW-4;
+    monitor(x,10,statusW,30);
+    rect(x+2,12,w,3,'#405670');rect(x+3,13,5,1,sky);rect(x+w-2,13,2,1,mint);
+    for(let j=0;j<2;j++){
+      const bottom=24+11*j;
+      for(let i=0;i<3;i++)rect(x+2,bottom-2*i,w,1,'#2c4054');
+      let y=bottom-3;
+      for(let i=0;i<w-1;i++){
+        const level=round(3+1.5*sin(t*4+i*.8)+sin(i*2.17+t*2));
+        if(j===0){
+          line(x+2+i,y,x+3+i,bottom-level,mint);
+          y=bottom-level;
+        }else if(i%2===0)rect(x+2+i,bottom-level,1,level,i<8?sky:gold);
+      }
+    }
+    rect(x+2,27,5,1,violet);rect(x+w-2,27,3,1,sky);
+  }
+  function editor(){
+    const x=mainX,w=mainW;
+    const top=12,rows=7;
+    monitor(x,top,w,38-top);
+    rect(x+2,top+2,w-4,3,'#40556e');
+    for(const [i,c] of [coral,gold,mint].entries())rect(x+3+i*2,top+3,1,1,c);
+    rect(x+11,top+3,7,1,'#9ebaca');
+    rect(x+2,top+5,4,16,'#24384d');
+    // Leave the changing code and the running tests visible on either
+    // side of the crest, even when the seat is fully tucked in.
+    const terminal=x+w-(compact?11:16);
+    rect(terminal-1,top+5,1,16,'#324961');
+    rect(terminal,top+3,4,1,sky);rect(terminal+5,top+3,2,1,mint);
+    const words=[[5,3,4],[3,5,2],[4,2,5],[3,6,2],[5,4],[6,3,3],[3,6]];
+    const colors=[sky,mint,violet,gold,coral];
+    const cursor=phase(1,4.38)*(rows-2)+2;
+    for(let j=0;j<rows;j++){
+      const y=top+6+2*j;
+      rect(x+3,y,1,1,'#678298');
+      const hot=j===3;
+      if(hot){
+        rect(x+6,y-1,21,3,fixed?'#255449':'#603647');
+        rect(x+3,y,2,1,fixed?mint:coral);
+        if(cursor<=3)rect(x+11,y,4,1,coral);
+      }
+      let pen=x+7+(j>0&&j<6?2:0);
+      const quota=round(18*max(0,min(1,cursor-j)));
+      for(const [i,n] of words[j].entries()){
+        const count=min(n,x+7+quota-pen);
+        if(count<=0)break;
+        rect(pen,y,count,1,hot?(fixed?mint:coral):colors[(i*2+j)%5]);
+        pen+=count+1;
+      }
+      if(j===Math.floor(cursor)&&sin(16*t)>0)rect(pen,y-1,1,2,cream);
+      if(j<=cursor){
+        const color=hot&&!fixed?coral:mint;
+        rect(terminal+1,y,2,1,color);
+        rect(terminal+4,y,(compact?4:9)-j%3,1,hot?color:'#859db5');
+      }
+    }
+    rect(x+3,34,w-6,1,'#435f7b');
+    const progress=round((w-6)*phase(4.34,4.73));
+    if(progress)rect(x+3,34,progress,1,mint);
+  }
+  function beetle(x,y,large){
+    const r=large?4:3;
+    const feelers=large?'#ffad55':'#ff9172';
+    for(const d of [-1,1]){
+      line(x+d,y-2,x+3*d,y-5,feelers);
+      for(let i=-1;i<=1;i++)line(x+2*d,y+i*2+1,x+(r+2)*d,y+i*3+round(sin(t*32)*d),feelers);
+    }
+    box(x-r,y-1,2*r+1,large?7:6,'#ad3542');
+    box(x-r,y-1,2*r+1,large?6:5,coral);
+    rect(x,y-1,1,large?6:5,'#862f42');
+    for(const d of [-1,1])rect(x+2*d,y+1,1,1,navy);
+    rect(x-2,y-3,5,2,navy);rect(x-1,y-3,1,1,cream);rect(x+1,y-3,1,1,cream);
+  }
+  function testMonitor(){
+    monitor(statusX,10,statusW,30);
+    const x=statusX+3,w=statusW-6;
+    rect(x,14,5,1,sky);rect(x+w-3,14,3,1,fixed?mint:coral);
+    if(fixed){
+      line(bugX-4,21,bugX-1,24,mint,2);
+      line(bugX-1,24,bugX-1+round(6*fixed),24-round(7*fixed),mint,2);
+    }else if(escaped<.25)beetle(bugX,21,false);
+    for(let i=0;i<3;i++){
+      const y=28+3*i;
+      rect(x,y,2,1,i===2&&!fixed?coral:mint);
+      rect(x+3,y,w-3-i,1,'#7897b3');
+    }
+  }
+  function coffee(){
+    rect(19,48,14,1,'#c48046');
+    box(20,39,10,9,oak);rect(21,40,8,7,'#f8e4bf');
+    rect(29,40,4,1,oak);rect(32,41,2,4,oak);rect(29,45,4,1,oak);
+    rect(21,39,8,1,cream);rect(22,40,6,1,'#984920');rect(22,42,1,4,cream);
+    rect(24,43,3,2,'#ef8736');
+    for(let i=0;i<2;i++)for(let j=0;j<4;j++){
+      const u=(t*.67+i*.46+j*.055)%1;
+      rect(24+3*i+sin(u*6+i),37-9*u,1,2,u>.68?'#f8f2d666':'#f8f2d6a6');
+    }
+  }
+  function keyboard(){
+    const x=center-33;
+    box(x,45,67,6,'#cd8848');box(x,44,67,6,navy);
+    rect(x+1,45,65,4,slate);
+    for(let j=0;j<2;j++)for(let i=0;i<21;i++)rect(x+2+i*3+j,45+2*j,2,1,'#c7dbdb');
+    rect(center-6,48,13,1,silver);
+    if(beat>.45)rect(center-28,46,3,2,mint);
+    if(beat<-.45||press>.4)rect(center+25,46,4,2,press>.4?gold:mint);
+    box(center+36,45,6,5,rim);box(center+37,45,4,4,silver);rect(center+38,46,1,1,cream);
+  }
+  // The castors roll straight. Only the seat and its padded back swivel
+  // about the spindle. The back passes the outside edge in profile.
+  const side=sin(yaw),facing=cos(yaw);
+  function base(){
+    const x=chairX;
+    rect(x-16,64,33,2,'#79472531');
+    rect(x-10,65,22,2,'#79472527');
+    rect(x-2,54,5,9,navy);rect(x-1,55,2,6,silver);
+    rect(x-3,59,7,3,rim);rect(x-2,59,3,1,slate);
+    for(const d of [-1,1]){
+      line(x,60,x+d*12,63,navy,3);line(x,59,x+d*12,62,slate);
+    }
+    for(const d of [-1,0,1]){
+      const u=x+12*d,v=d?62:64;
+      box(u-3,v,6,4,navy);rect(u-2,v+1,3,1,slate);rect(u-1,v+1,1,1,silver);
+      if(!d)rect(u-1,v-3,3,4,rim);
+    }
+    const r=round(20-3*side);
+    box(x-r,51,2*r+1,6,dark);box(x-r+1,51,2*r-1,4,jade);
+    rect(x-r+3,52,2*r-5,1,foam);rect(x-r+2,55,2*r-3,1,teal);
+    rect(x-7,57,15,1,navy);
+  }
+  function backrest(){
+    const x=chairX+round(side*18),y=round(30-6*facing);
+    const width=round(3+abs(facing)*15);
+    const end=round(49-3*facing);
+    line(chairX+round(11*side),54,x,end-1,dark,5);
+    line(chairX+round(11*side),53,x,end-2,slate,2);
+    for(let i=y;i<=end;i++){
+      const dy=min(i-y,end-i);
+      const r=width-(dy===0?3:dy===1?1:0)-round(2*(i-y)/(end-y));
+      if(r<1)continue;
+      rect(x-r,i,2*r+1,1,dark);
+      if(dy===0||r<2)continue;
+      rect(x-r+1,i,2*r-1,1,teal);
+      rect(x-r+1,i,1,1,foam);
+      if(r>3)rect(x-r+2,i,2*r-5,1,dy<2?foam:jade);
+      if(r>5)rect(x+r-3,i,1,1,'#6fa296');
+    }
+    if(width>=9&&facing<0){
+      // A little brass star sewn into the rear cushion.
+      const mark=x-1;
+      rect(mark-4,y+4,9,2,teal);rect(mark-3,y+4,7,1,dark);
+      for(let j=-3;j<=3;j++){
+        const r=j===0?3:abs(j)===1?1:0;
+        rect(mark-r,y+11+j,2*r+1,1,j>0?honey:cream);
+      }
+    }
+  }
+  function armrests(){
+    for(const d of [-1,1]){
+      const x=chairX+round(d*19*facing);
+      rect(x-1,44,3,10,dark);
+      rect(x,45,1,7,jade);
+      box(x-4,42,9,4,dark);rect(x-3,43,7,1,foam);
+    }
+  }
+  const screenPose=heading>=5;
+  const ink={k:'#612b1b',r:'#ad3814',s:'#d34d14',m:'#ed6717',o:'#fc791c',l:'#ff902b',h:'#ffae41'};
+  function typingWing(d){
+    const map=[
+      '........kkooo...', '......kmoooooo..', '.....klhllooooo.',
+      '....klllllllloo.', '...klooooooooom.', '..kloooooooooms.',
+      '.klooooooooomms.', 'kmoommmoommmmss.', 'kssmmmssmmssrr..',
+      '.kkssrrrrrkk....', '...kkkkkkk......'
+    ];
+    const tip=round(16+11*reach+typing*sin(t*7+d));
+    const lift=2-2*d*beat+2*startle-press;
+    for(let j=0;j<map.length;j++)for(let i=0;i<map[j].length;i++){
+      const color=ink[map[j][i]];
+      if(color)rect(cx+d*(tip-i),38+j-lift*(1-i/15),1,1,color);
+    }
+  }
+  layer(desk,furniture);
+  layer(screens,()=>{
+    dashboard();
+    editor();testMonitor();
+    if(!compact)coffee();
+    keyboard();
+  });
+  layer(chair,()=>{
+    ctx.translate(0,depth);
+    if(facing>=0)backrest();
+    base();
+    if(facing>0)armrests();
+  });
+  if(screenPose&&reach>0){typingWing(-1);typingWing(1);}
+  bird(cx,feet,{
+    flip:heading>0,angle:turn,away,tilt,squash:nod,plush:max(startle,arc(5.71,6.15)),
+    tuft:round(beat+arc(5.48,5.92)-startle),hideFeet:seat>.7&&heading>=2,hideWings:screenPose,
+    lookX:heading?1:0,lookY:screenPose?(lookDown?1:-1):0,
+    blink:max(arc(.2,.37),arc(2.45,2.62),arc(5.22,5.39)),wink:t>5.92&&t<6.24,
+    glint:max(arc(1.24,1.44),arc(3.02,3.23),arc(4.64,4.86),startle)>.52
+  });
+  if(facing<0)layer(chair,()=>{ctx.translate(0,depth);backrest();});
+  if(escaped>.01){
+    const x=round(bugX-escaped*(12+5*sin(8*t+choice)));
+    const y=round(21-escaped*6);
+    layer(min(1,escaped*5),()=>beetle(x,y,true));
+  }
+  layer(fixed*screens,()=>{
+    const pop=arc(4.66,5.32),wave=arc(5.56,6.36);
+    sparkle(bugX-10,12,3*pop);
+    sparkle(bugX+9,18,2*pop);
+    sparkle(center-23,18,3*wave);
+    sparkle(center+23,26,2*wave);
+  });
+}
+
+function paintLove(stage,t){
+  const {ctx,rect,line,bird,kick=0,variant=1,compact}=stage;
+  const {round,min,max,sin,PI}=Math;
+  const phase=(a,b)=>max(0,min(1,(t-a)/(b-a)));
+  const ease=(a,b)=>{const u=phase(a,b);return u*u*(3-2*u);};
+  const arc=(a,b)=>{const u=phase(a,b);return 4*u*(1-u);};
+  const dot=(x,y,color,w=1,h=1)=>rect(x,y,w,h,color);
+  const colors={
+    k:'#71353b',d:'#311d24',p:'#ff9c9f',h:'#ffb9b0',f:'#ffd7bf',c:'#fff0d7',
+    b:'#f67c89',s:'#d4536a',r:'#ab4059',w:'#fffdf0',g:'#f28b23',y:'#ffce48',
+    e:'#5f3430',i:'#a05a47',l:'#ffb493',v:'#fff2de',n:'#ffcbca',t:'#fff9ea',
+    B:'#435276',C:'#74a7df',D:'#b7e5ff',E:'#ecfcff',
+    K:'#552617',o:'#fc791c',a:'#ff992e',u:'#ffc154',m:'#e86117',z:'#bc4214'
+  };
+  function stamp(x,y,rows,dir=1){
+    rows.forEach((row,j)=>{
+      for(let i=0;i<row.length;i++){
+        const ink=colors[row[i]];
+        if(ink)dot(x+i*dir,y+j,ink);
+      }
+    });
+  }
+  function heart(x,y,r){
+    if(r<.5)return;
+    // Paired lobes and a single bright pixel on the left one.
+    const map=['..rrr...rrr..','.rbbbr.rbbbr.','rbwwpbrbpppbr','rbwppppppppbr',
+      'rbppbbbbbbbsr','rsbbbbbbbbbsr','.rsbbbbbbbsr.','..rsbbbbbsr..','...rsbbbsr...',
+      '....rsbsr....','.....rsr.....','......r......'];
+    if(r<2.5){stamp(x-2,y-1,['.s.s.','sppps','.sbs.','..r..']);return;}
+    const n=round(r);
+    for(let j=-n;j<n;j++)for(let i=-n;i<=n;i++){
+      const ink=colors[map[round((j+n)*11/(2*n-1))][6+round(i*6/n)]];
+      if(ink)dot(x+i,y+j,ink);
+    }
+  }
+  const show=ease(.03,.46)-ease(6.68,7.14);
+  const arrive=ease(0,1.59),leave=ease(5.29,6.29);
+  const near=ease(1.62,2.05)-ease(2.17,2.54);
+  const gift=ease(2.12,2.96);
+  const read=ease(2.48,2.98)-ease(3.24,3.59);
+  const smile=ease(3.05,3.55)-ease(6.52,7.06);
+  const shy=ease(5.62,6.03)-ease(6.37,6.77);
+  const surprise=variant<.2;
+  const hop=arc(3.37,3.81),kiss=arc(4.16,4.84);
+  const snuggle=surprise?kiss:0;
+  const tap=kick*show;
+  // Smart shuffles forward, then tucks the envelope away on the return.
+  const advance=ease(.5,1.36),retreat=ease(6.4,7.09);
+  const x=round(111-8*(advance-retreat));
+  const turn=round(2*(ease(.1,.6)-ease(2.12,2.68))+ease(3.27,3.66)-ease(4.04,4.36)+
+    (ease(4.79,5.1)-ease(5.48,5.84)));
+  const tilt=round(-6*near+4*read-5*arc(3.44,4.05)+5*snuggle-4*shy);
+  const bow=round(2*read+shy+arc(4.35,4.78));
+  const gaze=t<.86?-1:t<3.33?1:t<5.25?0:t<5.97?-1:1;
+  const bashful=t>4.3&&t<4.68||t>5.99&&t<6.37;
+  const holding=ease(1.39,1.92)-ease(6.74,7.09);
+  const tuck=ease(6.52,6.97);
+
+  // The visitor carries the flap in her beak. Both the envelope and the
+  // outstretched wing use that point until the seal is in Smart's grip.
+  const landing=ease(1.14,1.6)-ease(5.1,5.53);
+  const flap=sin(t*25.5);
+  const flight=1-landing;
+  const startX=compact?57:24,stopX=compact?61:59;
+  const px=round(startX+(stopX-startX)*(arrive-leave)+2*near+(64-stopX)*ease(3.37,3.81)
+    -(64-stopX)*ease(5.29,6.26)+5*snuggle);
+  const py=round(46-15*flight+flight*(1.5*flap-2.3*arc(.01,1.06))
+    -5*hop-(surprise?8:3)*kiss+arc(1.59,1.85)+arc(4.84,5.07));
+  const visible=ease(.02,.42)-ease(5.89,6.29);
+  const ex=round((px+16)*(1-gift)+gift*(x-1-6*tuck));
+  const ey=round((py+2)*(1-gift)+gift*(45-read-5*shy)-arc(2.12,2.96));
+
+  // Faint broken ground and a few tiny blossoms, with clear air above.
+  ctx.save();ctx.globalAlpha*=show;
+  for(const [u,v,w] of [[14,63,9],[22,64,17],[39,65,16],[45,63,29],[63,66,18],
+    [73,64,25],[87,63,34],[99,65,17],[114,64,15],[126,63,6]]){
+    if(!compact||u>36)dot(u,v,'#a9a56e5c',w);
+  }
+  for(const [u,v,size] of [[26,62,7],[34,65,4],[79,66,4],[128,63,6],[134,64,3]]){
+    if(compact&&u<39)continue;
+    const h=round(show*size),dx=round(sin(t*3+u)*.7);
+    line(u,v,u+dx,v-h,'#829356');
+    dot(u-3,v-2,'#94a85e',2,2);dot(u-2,v-1,'#788f55',2);dot(u+1,v-3,'#afbb78',2,2);
+    if(h>3)stamp(u+dx-2,v-h-2,['.ppp.','phwhp','pfyfp','.sps.']);
+  }
+  dot(x-14,62,'#bc805435',28,2);dot(x-10,62,'#ab603942',20);
+  const shadow=round(12-5*flight-3*hop-3*kiss);
+  if(visible>0)dot(px-shadow,62,'#a76a6247',2*shadow);
+  ctx.restore();
+
+  if(visible>0){
+    ctx.save();ctx.globalAlpha*=visible;
+    const left=t>5.28,dir=left?-1:1;
+    // After handing over the letter she looks out for a beat, then turns
+    // back to Smart. Eyes, beak and cream cheek patches share the same yaw.
+    const glance=ease(2.36,2.91)-ease(4,4.34);
+    const face=2/3*glance+arc(5.01,5.55);
+    const pose=round(3*(1-face));
+    const nod=round(arc(2.84,3.35)-arc(3.39,4.06));
+    const center=[0,2,7,13][pose];
+    const nearEye=[-7,-5,0,5][pose],farEye=[7,9,12,21][pose];
+    const paint=(u,v,rows)=>stamp(px+dir*u,py+v,rows,dir);
+    const fly=flight>.06||hop>.3||kiss>.25;
+    const tail=round(8*face**4);
+    paint(-20+tail,fly?0:3,[
+      '.kkk.......','khppkk.....','kphpppkk...','.kbpppppk..',
+      '..kssbppkk.','.kkhpppbskb','khppppbbssr','kbbbsrrrkkk','.kkkkkkk...'
+    ]);
+    for(const n of [-1,1])paint(n*5-3,fly?11:12,[
+      '..kkk..','..kgk..','.kyyygk','..kkkk.'
+    ]);
+    // Two cream cheek patches flow into a soft bib below the beak.
+    const width=[4,7,9,10,11,12,13,14,14,14,15,15,15,15,15,15,15,15,15,14,14,13,12,11,10,8,6,4];
+    width.forEach((r,j)=>{
+      const v=j-14;
+      for(let i=-r;i<=r;i++){
+        const u=i*dir;
+        const d=min((u-nearEye)**2+(v-1+nod)**2,(u-farEye)**2+(v-1-nod)**2);
+        const bib=v>=-3&&Math.abs(u-center*(1-max(0,v)/24))<=5+max(0,v*.52);
+        const rim=Math.abs(i)===r||!j||j===width.length-1||
+          Math.abs(i)>min(width[j-1]??0,width[j+1]??0);
+        const ink=rim?'k':d<61||bib?v>10?'f':v>4?'t':'v':d<74?'f':
+          v>9||u<2-r?'s':v>5||u<4-r?'b':v< -10?'n':v< -7?'h':'p';
+        dot(px+i,py+v,colors[ink]);
+      }
+    });
+    paint(-6+nod,-18,[
+      '....kkk......','...kwnhkk....','....khphk.kk.','.....kphkkhk.',
+      '....nnphhphk.','...nhhhhphpn.','....hnnhpph..','.....hhphh...'
+    ]);
+    paint(-6+nod,-11,['..nnwwnh...','...nhhhhhn.','.....hhh...']);
+    paint(-11,-6,['..hnh.','.hnn..','hh....']);
+    // One bright square and a smaller warm reflection in the dark irises.
+    const shut=t>1.74&&t<1.9||t>2.56&&t<2.69||t>4.26&&t<4.76;
+    for(const far of pose===3?[false]:[false,true]){
+      const u=far?farEye:nearEye,v=far?nod:-nod;
+      if(far&&pose===2){
+        paint(11,-5,shut?['...','...','dd.','..d']:['dd.','ddd','dwd','ddd','ddd','ied','ed.']);
+        paint(11,2,['pbp','bp.']);
+        continue;
+      }
+      if(shut)paint(u-3,v-3,['..ddd..','.dd.dd.','dd...dd']);
+      else paint(u-3,v-6,[
+        '..ddd..','.ddddd.','ddwwddd','ddwwddd','ddddddd','edddded','eeeidwd','.eiile.','..eee..'
+      ]);
+      paint(u-3+(far?0:-1),3+v,['.phhhp.','hbpbhph','.hhhhp.']);
+    }
+    if(pose<2)paint(center-2,0,['.kkk.','kwyyk','kyygk','.kgk.','..k..']);
+    else if(pose===2)paint(5,-1,['.kkk..','kyyyk.','kyyygk','.kggk.','..kk..']);
+    else paint(11,-2,['kkk....','kyykk..','kyyyygk','kgggkk.','.kkk...']);
+    if(pose<2)stamp(px+dir*16,py+5,['...rr..','..hppb.','.hpppb.','hpppbk.','pppbsk.','bbssk..','.kkk...'],-dir);
+    const wingX=-14-round(face*2);
+    if(fly&&flap>.1){
+      paint(wingX-4,-6,['.kkk.......','khppkk.....','kphhppk....','kbpnpppk...',
+        '.kbhhpppk..','.kbphhpppk.','..kbppppppb','...ksbppppb','....ksbpppb',
+        '.....ksbbbs','......ksbs.','.......rk..']);
+    }else if(fly&&flap<-.28){
+      paint(wingX-2,3,['....bbpp...','...bhhpb...','..bhhppbb..','.kppppbbk..',
+        'kppppbbk...','kpppbbsk...','kpbbssk....','kbsskk.....','kskk.......','.k.........']);
+    }else{
+      paint(wingX-1,pose<2?5:2,['....bbbbb...','...bhhpppb..','..bhhnppppb.','.khpppppppb.',
+        'khpppbpppbs.','kpppbbbbbsk.','kpbbsbbssk..','kbssrsskk...','.kkkkkk.....']);
+    }
+    // Tiny sky-blue bow behind the near tuft, with a golden knot.
+    const bowX=-14+round(4*(1-face));
+    if(!left||pose===0)stamp(px+bowX,py-15,[
+      '.BBB....BB.','BEDDB..BDEB','BDCCBBBBCCB','BDCBwyBBDCB',
+      '.BCBygBCDB.','.BDBBBBCB..','..BB...B...'
+    ]);
+    else if(pose===1)paint(8,-12,['.BB..','BEDB.','BDCCB','BCygB','BBCB.','..B..']);
+    ctx.restore();
+  }
+
+  const walking=advance>0&&advance<1||retreat>0&&retreat<1;
+  if(walking)for(const n of [-1,1]){
+    const foot=n<0?ease(.5,.93)-ease(6.74,7.09):ease(.93,1.36)-ease(6.4,6.74);
+    stamp(111+n*7-4-round(8*foot),57-round(9*foot*(1-foot)),[
+      '..KKKKKK.','.KgyyyyK.','KgyyyyyyK','KgyyyyggK','.KKKKKKK.'
+    ]);
+  }
+  bird(x,62,{angle:turn,flip:turn>0,tilt,tuft:round(smile+snuggle-tuck),squash:bow,
+    plush:smile,hideWings:holding>0,hideFeet:walking,
+    lookX:turn?1:read>.3||shy>.3?0:-show,lookY:gaze*show,
+    blink:bashful||t>.15&&t<.27||t>2.44&&t<2.58?1:0});
+  if(smile>.05){
+    ctx.save();ctx.globalAlpha*=smile;
+    for(const n of [-1,1]){
+      const cheek=x+9*n-5*turn;
+      stamp(cheek-3,42+bow+round(n*tilt*.18),['.bbbbb.','bphphpb','.bbbbb.']);
+    }
+    ctx.restore();
+  }
+  if(visible+gift>0&&tuck<1){
+    ctx.save();ctx.globalAlpha*=max(visible,gift);
+    // Slide the paper under the wing one column at a time.
+    const left=ex-10,right=ex+10-round(21*tuck);
+    ctx.beginPath();ctx.rect(left,ey,max(0,right-left+1),13-round(8*tuck));ctx.clip();
+    dot(left,ey,'#904632',21,13);dot(left+1,ey+1,'#fff4d4',19,11);
+    dot(left+1,ey+10,'#ffd699',19,2);
+    for(const n of [-1,1]){
+      line(ex+n*9,ey+10,ex+n*3,ey+6,'#eaa46b');
+      line(ex+n*9,ey+1,ex,ey+7,'#b9724b');
+    }
+    stamp(ex-3,ey+4,['.rr.rr.','rhbrbbr','rbbbsbr','.rbsbr.','..rsr..','...r...']);
+    ctx.restore();
+  }
+  // Both wings wrap around the letter. Keep short, broad feather tips.
+  if(holding>0)for(const n of [-1,1]){
+    const grip=n<0?holding:ease(2.42,2.99)-ease(6.54,7);
+    const pull=n<0?gift:1;
+    const y0=42+round((1-grip)),bottom=round(52+grip*(ey+9-52));
+    for(let j=y0;j<=bottom;j++){
+      const u=(j-y0)/(bottom-y0);
+      const d=round((n<0?3*(1-pull):0)-7*pull);
+      const mid=x+n*round(16+sin(u*PI)+d*grip*u);
+      const r=round(2+3*sin(PI*u));
+      dot(mid-r,j,colors.K,2*r+1);
+      if(j===bottom)continue;
+      dot(mid-r+1,j,u>.81?colors.z:u>.69?colors.m:colors.o,2*r-1);
+      if(u>.1&&u<.45)dot(mid+n*(r-2),j,colors.a,2);
+    }
+  }
+  const bloom=ease(3.15,3.68)-ease(4.48,5.15);
+  const hx=75+sin(5*t)+3*snuggle,hy=max(16,25-10*ease(3.29,4.97)-3*hop-2*snuggle);
+  if(bloom>.05){
+    heart(hx,hy,round((7+arc(3.45,3.85))*bloom));
+    const u=phase(3.13,4.72);
+    heart(hx-23+3*sin(t*6),27-15*u,3*sin(PI*u));
+    const glint=round(2*sin(PI*phase(3.47,4.46)));
+    if(glint){
+      dot(86-glint,15,'#ffb349',1+2*glint);dot(86,15-glint,'#ffb349',1,1+2*glint);
+    }
+  }
+  if(snuggle>.2)heart(85,29-5*snuggle,3*snuggle);
+  if(tap>.04){
+    heart(121+10*tap,38-17*tap,4*tap);
+    heart(120+3*tap,27-13*tap,3*tap);
+    heart(126+10*tap,47-11*tap,3*tap);
+  }
+  if(shy>.05)heart(126,30-11*shy,4*shy);
+}
+
+// One greeting kick, then a double back kick. A single ballistic arc drives
+// both feet, the shadow and the torso; the two impacts never reset the arc.
+function smartDoubleBackKick(t){
+  // Six frames between contacts at 25 fps. The first heel starts coming
+  // back as the other leg drives out, without a standing pose in between.
+  const takeoff=4.20,first=4.48,second=4.72,land=4.86;
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const ramp=(a,b)=>{const x=clamp((t-a)/(b-a));return x*x*(3-2*x);};
+  const u=clamp((t-takeoff)/(land-takeoff));
+  const air=4*u*(1-u);
+  const a=ramp(first-.14,first)-ramp(first+.035,first+.175);
+  const b=ramp(second-.145,second)-ramp(second+.045,land+.12);
+  const pivot=ramp(takeoff-.35,first-.12)-ramp(land+.2,land+.62);
+  const cross=ramp(first+.04,second-.04);
+  const lean=ramp(takeoff-.06,first-.025)-ramp(land+.015,land+.47);
+  return {takeoff,land,first,second,air,pivot,cross,lean,a,b};
+}
+
+// A short dojang routine. All distances here are in original Smart pixels.
+// The supporting toe, spring pad and mat share a baseline on row 62.
+function paintTaekwondo(stage,t){
+  const {ctx,rect,line,bird,compact,kick=0}=stage;
+  const {PI,sin,cos,abs,min,max,round,exp}=Math;
+  const clamp=x=>min(1,max(0,x));
+  const smooth=x=>{const v=clamp(x);return v*v*(3-2*v);};
+  const ease=(a,b)=>smooth((t-a)/(b-a));
+  const hold=(a,b,c,d)=>ease(a,b)-ease(c,d);
+  const arc=(a,b)=>{const v=clamp((t-a)/(b-a));return 4*v*(1-v);};
+  const blend=(a,b,f)=>a+(b-a)*f;
+  const costume=hold(.04,.41,6.81,7.16),mat=hold(0,.45,6.79,7.2);
+  const bow=hold(.48,.80,.93,1.23)+hold(6.02,6.32,6.48,6.8);
+  const guard=hold(1.13,1.75,5.5,6.03);
+  const ready=hold(1.68,1.93,2.99,3.32);
+  const padX=compact?58:52;
+  const advance=111-(padX+36);
+  const ink='#46291f',seam='#665454',slate='#303345',navy='#22202d',edge='#9da7b3';
+  const white='#fffdf3',cool='#e6e9eb',shade='#c6cdd5',gold='#ffb634';
+  const red='#ec5541',cherry='#ab3435';
+  const accent=['#ff9a24','#ffcd58','#f46c22','#fff4a8'];
+  const {takeoff,land,first,second,air,pivot,cross,lean,a,b}=smartDoubleBackKick(t);
+  const warm=2.36;
+  const beats=[{time:warm,y:47,power:10},{time:first,y:38,power:9},{time:second,y:41,power:16}];
+  let spring=0;
+  for(const {time,power} of beats){
+    const dt=t-time;
+    // The pad comes back to meet the second heel. Neither contact can
+    // pull it towards the bird before impact.
+    if(time===first){
+      if(dt>0&&t<second)spring+=power*sin(PI*dt/(second-first))*exp(-dt*4);
+    }else if(dt>0&&dt<.63)spring+=power*sin(dt*16)*exp(-dt*5.4)*(1-smooth((dt-.45)/.18));
+  }
+  // Dampen the return so the pad clears the tail during the landing.
+  if(spring<0)spring*=.35;
+  const crouch=hold(takeoff-.44,takeoff-.13,takeoff-.11,takeoff);
+  const landing=hold(land,land+.085,land+.115,land+.39);
+  const load=arc(1.68,1.98)+crouch;
+  const settle=arc(2.74,2.96)+landing;
+  // A tap can add a warm-up kick. Once the turn starts only the stars
+  // react, so repeated clicks cannot pin the leg between the two hits.
+  const tap=kick*hold(.05,.38,6.82,7.15);
+  const extra=ready*tap;
+  const fold=max(hold(1.87,2.18,2.52,2.85),smooth(extra*1.65));
+  const extend=max(hold(2.18,warm,2.412,2.67),smooth((extra-.58)/.4));
+  const hit=a+b,pass=sin(PI*cross);
+  const shift=hold(1.18,1.86,5.48,6.06);
+  const stepping=t<3?(t-1.18)/.68:(t-5.48)/.58;
+  const step=sin(2*PI*clamp(stepping)),stride=t<3?1:-1;
+  const plant=111-advance*shift+7;
+  // Smart hops into range. The first contact checks the forward motion
+  // and the second sends the whole bird back towards the launch spot.
+  const drift=3*ease(3.4,takeoff)-8*clamp((t-takeoff)/(first-takeoff))
+    +clamp((t-first)/(second-first))+5*clamp((t-second)/(land-second))
+    -ease(land+.15,land+.42);
+  const cx=round(plant-7+drift-3*extend);
+  const feet=round(62-2*guard-12*air-abs(step)*1.65+load+settle+crouch);
+  const tilt=round(-9*bow-3*guard+4*fold+14*extend-6*load+3*step+
+    6*pivot+24*lean+6*b+5*pass-9*landing);
+  // Keep the beak pointing away from the pad throughout the scissor.
+  const view=round(2*guard+fold-6*pivot-cross*lean);
+  const turn=abs(view);
+  const squash=round(max(2*max(load,settle,bow),air,3*crouch,3*landing));
+  const padGrowth=hold(.41,.94,6.12,6.68);
+  const padY=round(44+13*(1-padGrowth)+spring*.23);
+  const px=round(padX-spring);
+  const draw=(x,y,w,h,color)=>{if(w>0&&h>0)rect(x,y,w,h,color);};
+
+  // Interlocking mats, with the grid left visible between the tiles.
+  if(mat){
+    ctx.save();
+    const start=compact?39:19;
+    for(let x=126,i=0;x>=start-2;x-=10,i++){
+      ctx.globalAlpha=clamp(2.15*mat-.09*i-.13);
+      const coral=i===0||x<start+8;
+      draw(x,59,9,6,coral?'#ffc7ab94':'#a6d4df8a');
+      draw(x,65,9,1,coral?'#e8886180':'#6499b272');
+      draw(x+2,66,6,1,coral?'#faddc990':'#c4d9e88c');
+      if(i)draw(x+9,61,2,2,'#fffdf496');
+      if(i%3===0)draw(x+2,60,3,1,'#fffcf6');
+    }
+    ctx.globalAlpha=mat;
+    draw(padX-13,62,28,2,'#774c3a31');
+    const r=round(15-air*7+settle*2);
+    ctx.globalAlpha*=1-.52*air;
+    const shadowX=cx-round(4*lean);
+    draw(shadowX-r,62,r*2,2,'#75443031');
+    draw(shadowX-r+4,62,r*2-8,1,'#78412f39');
+    ctx.restore();
+  }
+  // Spring-loaded training pad. The face moves away only after contact.
+  if(padGrowth){
+    ctx.save();ctx.globalAlpha=padGrowth;
+    const rise=round((1-padGrowth)*7);
+    ctx.beginPath();ctx.rect(0,9,144,54);ctx.clip();
+    line(padX,59,px,padY+5,slate,4);
+    line(padX-1,58,px-1,padY+5,'#a1b5be',1);
+    for(let i=0;i<3;i++)draw(padX-3-round(spring*i*.04),57-i*2,6,1,seam);
+    draw(padX-10,59+rise,21,4,slate);draw(padX-7,57+rise,15,3,navy);
+    draw(padX-6,58+rise,13,1,edge);draw(padX-9,60+rise,19,1,'#667583');
+    draw(padX+1,60+rise,6,1,gold);
+    const height=round(12*padGrowth);
+    for(let j=-height;j<=height;j++){
+      const a=abs(j),half=a===12?3:a===11?5:a>=9?6:a>=7?7:8;
+      const x=px+round(spring*j*.044),y=padY+j;
+      draw(x-half,y,half*2+1,1,'#6a2930');
+      if(a===12)continue;
+      draw(x-half+1,y,half*2-1,1,cherry);
+      draw(x-half+3,y,half*2-4,1,j>7?'#dc3d2b':red);
+      if(a<10)draw(x-half+2,y,1,1,'#fe805a');
+      if(a<7){
+        const w=a===6?1:a>=4?3:4;
+        draw(x+1-w,y,2*w+1,1,white);
+        if(a<5)draw(x-w+2,y,2*w-1,1,cherry);
+        if(a<3)draw(x,y,3,1,'#ffcd82');
+      }
+    }
+    ctx.restore();
+  }
+  // Low, rounded feet. The supporting toe stays planted under the wing.
+  function foot(x,y){
+    x=round(x);y=round(y);
+    draw(x-3,y-4,7,5,ink);draw(x-4,y-2,9,2,ink);
+    draw(x-2,y-3,5,3,'#ef8818');draw(x-3,y-2,5,2,'#ffbf10');
+    draw(x-2,y-2,2,1,'#ffdb68');
+  }
+  const rearX=round(plant+step*3*stride);
+  const rearY=round(61-5*max(step,0));
+  const frontX=round(plant-14-step*3*stride);
+  const frontY=round(61-5*max(-step,0));
+  // Both feet follow the round hem. The shadowed foot leaves first and
+  // lands first. The other toe passes just below it during the exchange.
+  const chamber=hold(takeoff-.16,takeoff+.04,second,land);
+  const freeLeg=hold(takeoff,first-.06,land+.045,land+.25);
+  const beltLift=hold(takeoff+.03,first,land+.05,land+.37);
+  function leg(far){
+    const thrust=far?a+extend:b,tuck=far?chamber:freeLeg;
+    const forward=t<first?far:!far;
+    const sideX=forward?frontX:rearX,sideY=forward?frontY:rearY;
+    const cy=feet-23;
+    const dx=far?-12+20*cross:8-20*cross;
+    const dy=far?19+2*cross-3*pass:21+3*pass-4*cross;
+    let toeX=blend(sideX,cx+dx,tuck);
+    let toeY=blend(sideY-2,cy+dy,tuck);
+    if(far){
+      toeX=blend(toeX,cx-16,fold);
+      toeY=blend(toeY,cy+15,fold);
+      if(t>=second&&t<land)toeY=blend(50,59,(t-second)/(land-second));
+    }else if(t>=takeoff&&t<second)toeY=cy+blend(22,dy,tuck);
+
+    // Swing the existing little foot around the belly instead of drawing
+    // a long trouser leg to span whatever distance is left to the target.
+    const aimX=padX+11-cx,aimY=beats[t<takeoff?0:far?1:2].y-cy;
+    const heading=blend(Math.atan2(toeX-cx,toeY-cy),Math.atan2(aimX,aimY),thrust);
+    const radius=min(24.5,blend(Math.hypot(toeX-cx,toeY-cy),Math.hypot(aimX,aimY),thrust));
+    const x=cx+round(radius*sin(heading)),y=cy+round(radius*cos(heading));
+    if(guard>.05){
+      const ax=sin(heading),ay=cos(heading);
+      const cuff=(color,w)=>line(x-3*ax,y-3*ay,x-7*ax,y-7*ay,color,w);
+      cuff(seam,7);
+      cuff(far&&tuck?'#bcc8d5':white,5);
+    }
+    const inFront=far?fold>.18||chamber>.2||cross>.67&&t<land+.29:tuck>.2;
+    return {x,y,raised:heading<-.66,far,inFront};
+  }
+  function drawToe({x,y,raised,far}){
+    if(!raised)return foot(x,y+2);
+    draw(x-3,y-2,7,5,ink);draw(x-2,y-3,4,7,ink);
+    draw(x-3,y+2,4,3,ink);
+    draw(x-2,y-1,5,3,'#ffb215');draw(x-1,y-2,3,5,'#ed8216');
+    draw(x-2,y,3,4,far&&air?'#ffa31b':'#ffca28');
+    draw(x-2,y-1,2,2,'#ffed96');draw(x,y+3,1,1,ink);
+  }
+  const leftFoot=leg(true),rightFoot=leg(false);
+  const {x:footX,y:footY}=b>a?rightFoot:leftFoot;
+  for(const toe of [leftFoot,rightFoot])if(!toe.inFront)drawToe(toe);
+
+  function uniform(painter){
+    const dot=(x,y,w,h,c)=>{
+      painter.fillStyle=c;painter.fillRect(round(x),round(y),w,h);
+    };
+    const row=(x,y,s,colors)=>[...s].forEach((key,j)=>{
+      if(colors[key])dot(x+j,y,1,1,colors[key]);
+    });
+    const mid=24+min(8,2*turn)-round(5*lean+3*landing);
+    // Two rows of black over two rows of red. Carry both colours through
+    // the knot and into each loose end as it trails the motion.
+    const width=[13,16,17,18,18,18,18,17,17,16,16,16,17,17,15,12];
+    for(let i=0;i<width.length;i++){
+      const y=i+28,w=width[i];
+      if(y<44-round(costume*16))continue;
+      const right=24+w,left=24-w;
+      dot(left,y,w*2,1,seam);
+      if(i===15)continue;
+      dot(left+1,y,w*2-2,1,i>13?shade:cool);
+      dot(left+4,y,w*2-7,1,i>12?cool:white);
+      dot(left+1,y,2,1,shade);
+      if(i<8){
+        const l=mid-7+i,r=min(mid+7-i,right-2);
+        if(i<6&&r>l)dot(l,y,r-l,1,i<4?'#ff7a1c':'#ef6419');
+        dot(l-2,y,3,1,slate);dot(r-1,y,3,1,navy);
+      }
+      if(i>=8&&i<=11){
+        dot(left,y,w*2,1,navy);
+        if(i>=10)dot(left+1,y,w*2-2,1,i===10?'#f43631':'#c21827');
+      }
+      if(i===12)dot(left+1,y,w*2-2,1,shade);
+      if(i>=13)dot(mid-3,y,1,1,edge);
+    }
+    if(costume>.52){
+      dot(mid-3,35,6,6,navy);dot(mid-2,36,4,1,'#51505f');
+      dot(mid-2,38,4,2,'#e62c2e');dot(mid-1,38,2,1,'#ff6249');
+      for(const s of [-1,1])for(let n=0;n<6;n++){
+        // Loose ends lag behind the turn, then swing through on landing.
+        const sway=round((1.3*extend+.6*step-4*beltLift+1.7*pass+2*landing)*n/4);
+        const x=mid-2+s*(1+round(n*.82))+sway;
+        const y=40+n-round(beltLift*n*.38);
+        dot(x,y,4,1,navy);
+        if(n<5)dot(x+(s<0?0:2),y,2,1,n===4?'#c21827':'#ef302c');
+      }
+    }
+    const palette={k:ink,t:'#ffaf3d',h:'#ff9227',o:'#fc791c',m:'#eb6319',s:'#c24616',r:'#9c3717',
+      d:seam,g:shade,w:white,e:cool,b:'#4769a1',a:red};
+    const paw=['...kkkk...', '..kttook..','.khoooook.','ktoooooomk','khoooooomk',
+      'kmooooomsk','.ksooomsr.','..krrrrk..'];
+    const sleeve=['...dddddd...','..dewwwwed..','.dwwwwwwwed.','dewwwaawwwgd',
+      'dgwwbbawwggd','.dgeweeeggd.','..dggggggd..','...dddddd...'];
+    const spread=hold(takeoff-.055,first-.045,land,land+.31);
+    const bounce=round(1.5*sin(t*9)*guard+2*a-2*b+pass+3*crouch);
+    for(const s of [-1,1]){
+      // Keep the leading wing at the chest, clear of the beak and knee.
+      // The other wing fans out behind the head to balance the turn.
+      const x=round(24+s*(15-guard)+(s===1?-6:-2)*spread);
+      const y=round(30+2*bow-guard*3+s*bounce-(s===1?0:3)*spread);
+      const tip=s===1?x-2-round(3*spread):x+round(4*guard-7*spread);
+      sleeve.forEach((v,j)=>row(x-6,y+3+j,s===1?v.replace(/[ab]/g,'w'):v,palette));
+      const top=s===1?max(y,round(27*spread)):y-round(2*spread);
+      paw.forEach((v,j)=>row(tip-5,top+j,v,palette));
+    }
+  }
+  bird(cx,feet,{angle:turn,flip:view>0,tilt,tuft:round(extend+air-load-bow),squash,
+    lookX:view<0?-1:turn?1:-guard,lookY:bow+air,blink:bow>.72||t>2.75&&t<2.87?1:0,
+    hideFeet:true,hideWings:costume>.78,outfit:costume>.01?uniform:undefined});
+  for(const toe of [leftFoot,rightFoot])if(toe.inFront)drawToe(toe);
+
+  // Keep the streaks behind the toes so the tiny feet stay legible.
+  if(extend>.15){
+    ctx.save();ctx.globalAlpha=extend;
+    for(let j=0;j<10;j++){
+      const u=j/9;
+      const x=footX+u*u*6,y=footY+5+u*5;
+      draw(x,y,1,1,j<6?'#ffd462':'#ffc3628c');
+    }
+    ctx.restore();
+  }
+  if(hit>.45&&t<(b>a?second:first)+.05){
+    ctx.save();ctx.globalAlpha=clamp(hit);
+    draw(footX+1,footY-5,4,1,'#ed9237');
+    draw(footX+2,footY+4,5,1,'#ffca55');
+    ctx.restore();
+  }
+  function sparkle(x,y,r,c){
+    if(r<=0)return;
+    draw(x-r,y,2*r+1,1,c);draw(x,y-r,1,r*2+1,c);
+    if(r>1)draw(x-1,y-1,3,3,'#ffcc50');
+    draw(x,y,1,1,white);
+  }
+  for(const {time,y:impactY} of beats){
+    const age=t-time;
+    const life=time===first?second-first:.43;
+    if(age<0||age>life)continue;
+    const p=clamp(age/life),distance=1-(1-p)**3;
+    // Fan the sparkles out over the far side of the target, away from
+    // the two gold toes. Keep the compact version inside the left crop.
+    for(let j=0;j<7;j++){
+      const a=(.40+j*.20)*PI;
+      const x=padX+3+cos(a)*(6+distance*(j%2?13:10));
+      const y=impactY+sin(a)*(6+distance*12)+4*p*p;
+      if(j%2===0)sparkle(x,y,round(3*(1-p)),accent[j%3]);
+      else line(x,y,x+cos(a)*6*(1-p),y+sin(a)*6*(1-p),accent[j%3],2);
+    }
+    if(p<.26)sparkle(px+4,impactY,3,gold);
+  }
+  if(tap>0)for(let i=0;i<6;i++){
+    const f=PI*(i+.35)/6;
+    const radius=compact?min(10+tap*10,px-40):10+tap*10;
+    sparkle(px+cos(f)*radius,padY-sin(f)*(12+tap*9),
+      round((i%2?3:2)*tap),accent[i%3]);
+  }
+  const event=t<land?takeoff:land;
+  if(t>event&&t<event+.32){
+    const p=(t-event)/.32;
+    for(const d of [-1,1])for(let i=0;i<4;i++){
+      const x=plant+d*(6+p*(12+3*i)),y=61-4*p*(1-p)*(2+i);
+      draw(x,y,round(3*(1-p)),1+(i%2),i%2?'#95b5c7':'#ebba7c');
+    }
   }
 }
 
