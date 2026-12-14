@@ -94,7 +94,7 @@ function installSmartPicker({mount,motion,useChinese}){
     ['wave','Wave','打招呼'],['read','Read','看书'],['adjust','Monocle','扶眼镜'],
     ['curious','Peek','好奇张望'],['ruffle','Fluff','抖羽毛'],['doze','Nap','打个盹']
   ];
-  const samples={lab:4.05,astro:3.97,catch:3.10,code:3.42,love:3.85,taekwondo:4.72,ski:1.86,swim:5,fish:4.85};
+  const samples={lab:4.05,astro:3.97,catch:3.10,code:3.42,love:8.4,taekwondo:4.72,ski:1.86,swim:5,fish:4.85};
   const label=tr('Play with Smart','和 Smart 一起玩');
   const panel=document.createElement('section');
   panel.id='smart-picker';panel.lang=useChinese?'zh-CN':'en';panel.hidden=true;
@@ -259,7 +259,6 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
     love:tr('Tap for more hearts','点一下，送出爱心'),
     taekwondo:tr('Double back kick · Tap for stars','双后踢 · 点一下，踢出星星')
   };
-  const duration=7.2;
   let travel=.48;
   const clamp=x=>Math.min(1,Math.max(0,x));
   const smooth=x=>{const a=clamp(x);return a*a*(3-2*a);};
@@ -321,7 +320,7 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
       blink:arc>.96?1:0,lookY:1,bookLift:arc>.4?2:0});
     Object.assign(hop.style,{width:size+'px',height:size+'px',left:left+'px',top:top+'px'});
   }
-  function stowBook(p){
+  function changeStage(p){
     // On phones the ground under Smart follows the row of the page as it
     // opens up. There is no ballistic arc, zoom, or second landing.
     const {originX,originY,x,y,below}=run;
@@ -329,7 +328,8 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
     field.style.transform='translate('+dx+'px,'+dy+'px)';
     field.style.clipPath='inset(10% 0 18% 59%)';
     const dip=Math.sin(Math.PI*p);
-    paintSmartSprite(steps,{stow:smooth((p-.19)/.64),
+    // Smart is already reading when the kitten arrives.
+    paintSmartSprite(steps,{stow:run.kind==='love'?0:smooth((p-.19)/.64),
       bookLift:Math.round(2*dip),squash:Math.round(dip),tuft:dip>.82?-1:0,
       blink:p>.53&&p<.68?1:0,lookX:dip>.32?-1:0,lookY:dip>.52?1:0});
     const back=raster.getContext('2d');
@@ -347,14 +347,14 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
     back.drawImage(hop,87,15);
   }
   function draw(time,kick,now){
-    const {kind,w,h,cells,still,grounded}=run;
+    const {kind,w,h,cells,still,grounded,duration}=run;
     const age=Math.min(time,duration-time),ready=age>=0;
     const amount=still?1:smooth(1+age/travel);
     clearance(grounded?amount:smooth(amount*1.5));
     hop.hidden=ready||grounded;
     ctx.clearRect(0,0,w,h);
     if(!ready&&grounded){
-      stowBook(amount);
+      changeStage(amount);
       ctx.drawImage(raster,0,0,w,h);
       return;
     }
@@ -366,7 +366,7 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
         const top=kind==='taekwondo'?'3%':'8%';
         field.style.clipPath='inset('+top+' 0 19% '+(run.compact?'25%':'0')+')';
       }
-      render(kind,time,kick,run.choice,run.route?.claimed?run.route.contact:0,run.compact,run.variant);
+      render(kind,time,kick,run.choice,run.route?.claimed?run.route.contact:0,run.compact,run.variant,clamp((now-run.tap)/670));
       ctx.drawImage(raster,0,0,w,h);
     }
     // The surface assembles from the grid underneath Smart, then breaks
@@ -395,7 +395,7 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
   function tick(now){
     if(!run)return;
     const age=Math.max(0,(now-run.start)/1000);
-    if(age>=duration+2*travel){stop();return;}
+    if(age>=run.duration+2*travel){stop();return;}
     const a=(now-run.tap)/670;
     if(a>=1)run.touched=null;
     const kick=a>0&&a<1?4*a*(1-a):0;
@@ -419,7 +419,8 @@ function installSmartOuting({mount,anchor,motion,tr,label}){
     stop();
     const still=!motion.state().enabled;
     const start=performance.now();
-    run={...measure(kind),kind,start,still,choice:0,variant:still?1:Math.random(),
+    const duration=kind==='love'?LOVE_TIME:7.2;
+    run={...measure(kind),kind,start,still,duration,choice:0,variant:still?1:Math.random(),
       last:-Infinity,tap:-Infinity,oldPadding:about?.style.paddingTop};
     travel=run.below ? .7 : .48;
     field.style.transform=field.style.clipPath='';
@@ -613,13 +614,14 @@ function makeSmartStage(canvas){
   const stage={ctx,rect,line,bird};
   const scenes={ski:paintSki,swim:paintSwim,fish:paintFish,lab:paintLab,astro:paintAstro,catch:paintCatch,
     code:paintCode,love:paintLove,taekwondo:paintTaekwondo};
-  return (kind,seconds,kick=0,choice=0,handoffUntil=0,compact=false,variant=1)=>{
+  return (kind,seconds,kick=0,choice=0,handoffUntil=0,compact=false,variant=1,tapAge)=>{
     ctx.clearRect(0,0,canvas.width,canvas.height);
     // Cursor Grid loads after Smart. Resolve its shared art on the first action.
     const ink=globalThis.academicSmartInk;
     stage.kick=kick;stage.choice=choice;stage.compact=compact;
     stage.grounded=smartAtHomeScale(kind);
     stage.variant=variant;
+    stage.tapAge=tapAge;
     stage.plane=(x,y,angle)=>{
       if(seconds>=handoffUntil)ink?.drawFoldedPlane(ctx,x,y,angle);
     };
@@ -1949,246 +1951,921 @@ function paintCode(stage,t){
   });
 }
 
-function paintLove(stage,t){
-  const {ctx,rect,line,bird,kick=0,variant=1,compact}=stage;
-  const {round,min,max,sin,PI}=Math;
-  const phase=(a,b)=>max(0,min(1,(t-a)/(b-a)));
-  const ease=(a,b)=>{const u=phase(a,b);return u*u*(3-2*u);};
-  const arc=(a,b)=>{const u=phase(a,b);return 4*u*(1-u);};
-  const dot=(x,y,color,w=1,h=1)=>rect(x,y,w,h,color);
-  const colors={
-    k:'#71353b',d:'#311d24',p:'#ff9c9f',h:'#ffb9b0',f:'#ffd7bf',c:'#fff0d7',
-    b:'#f67c89',s:'#d4536a',r:'#ab4059',w:'#fffdf0',g:'#f28b23',y:'#ffce48',
-    e:'#5f3430',i:'#a05a47',l:'#ffb493',v:'#fff2de',n:'#ffcbca',t:'#fff9ea',
-    B:'#435276',C:'#74a7df',D:'#b7e5ff',E:'#ecfcff',
-    K:'#552617',o:'#fc791c',a:'#ff992e',u:'#ffc154',m:'#e86117',z:'#bc4214'
-  };
-  function stamp(x,y,rows,dir=1){
-    rows.forEach((row,j)=>{
-      for(let i=0;i<row.length;i++){
-        const ink=colors[row[i]];
-        if(ink)dot(x+i*dir,y+j,ink);
+const kittenColors={
+  k:'#61372d',b:'#975947',s:'#bf7959',r:'#dd9870',t:'#efb788',a:'#ffd6ac',
+  c:'#ffe9cb',f:'#fff6dc',w:'#fffef5',h:'#ffd5c5',p:'#ff9b9e',j:'#d8677c',
+  V:'#4e2b5e',v:'#77478f',m:'#a76bce',l:'#c894f1',L:'#e3bafa',P:'#f9e2ff',
+  I:'#43422a',G:'#737f32',g:'#a6bd47',Y:'#d8df79',
+  D:'#954918',O:'#ea871a',y:'#ffc824',z:'#fff29b',n:'#372134'
+};
+
+// Both the seated and travelling kitten use the same face, hat and eyes.
+function kittenFeatures(ink,sway,motion){
+  const colors=kittenColors;
+  function ear(x,y,d){
+    ink(x,y,[
+      '.kkk.......','.kcckk.....','kfchhckk...','kfhpppcfk..',
+      'kfpjjppcfk.','kfppjjppcfk','kfhppjjppfk','kchhppppcfb',
+      'kacphhpcfb.','.kaccfcfb..','.ktcatbb...','..kkkk.....'
+    ],d);
+  }
+  function stem(x,y){
+    ink(x-8,y,[
+      '...IIIIII....','.IIYggggGI..','IYggGGGggGI.',
+      'IgGII..IGgI.','.II....IGgI.','......IGggGI','....IIggggGGI'
+    ]);
+  }
+  function star(x,y){
+    ink(x,y,['.O.','.y.','.D.']);
+    ink(x-2,y+2,[
+      '...D...','..DzD..','DDzyyDD','OzyyyyO','.DyyyD.','.DyDyD.','.D...D.'
+    ]);
+  }
+  function eye(x,y,blue,profile=false){
+    const iris=blue?['#214477','#247bc1','#71d4ff']:['#415722','#77a62e','#c9e965'];
+    const pal={...colors,X:iris[0],Z:iris[1],H:iris[2]};
+    ink(x-3,y,profile?[
+      '..nnn..','.nXwwn.','nZXwwnn','nZXnnnn','nHZnnnX','.HHZwZ.','..HHH..'
+    ]:[
+      '..nnn..','.nwwXn.','nXwwnnn','nZnnnnX','XZnnnZX','.ZHZwZ.','..HHH..'
+    ],1,pal);
+  }
+  function profileHead(){
+    // Round the cheek under the eye and tuck the nose inside that outline.
+    ear(15,11,-1);
+    ink(-13,14,[
+      '........kktttaaacckk........','......kktaccccffffcckk......',
+      '....kkrtacccccffffffcckk....','...krtacccffffffffffccctk...',
+      '..krtcccfffffffffffffccctk..','.krtcccffffffffffffffccctbk.',
+      '.ktcccfffffffffffffffffccbk.','krtcccfffffffffffffffcccctk.',
+      'krtccffffffffffffffffffccck.','krtccffffffffffffffffffccck.',
+      'ktccffffffffffffffffffffctk.','ktccfffffffffffffffffffffcak',
+      'ktccffffffffffffffffffffffck','krtccfffffffffffffffffffffck',
+      'krtccccfffffffffffffffffffck','.krtccccffffffffffffffffctk.',
+      '.kbtaaccccfffffffffffffccbk.','..kbrtaacccfffffffffffccbk..',
+      '....kbrtaacccfffffffccctk...','.....kbbrtaacccccccttbbk....',
+       '........kkbbttttttbbkk......'
+    ]);
+    ink(-16,11,[
+      '............IIIIIII............','.........VVIGGggggGIV..........',
+      '.......VVllllvvvvvvvLLVV.......','......VllLLLLLllllllPLllV......',
+      '.....VlLLPLllllllmlllPLllV.....','....VlLPlllllllllmlllLLlllV....',
+      '...VlLLllllllllllvmlllLllllV...','..VlllllllllllllmVvmlllllllmV..',
+      '..VllllllllllllmmVLvvmmmmmmlV..','.VmlmlllllllllmmVLLLvvVVVVVVV..',
+      '.VmvmmlllllllmmVllmVaatttttt...','VvmVmmmlllllmmVllmvVtaa........',
+      'VvvVvmmmmmmmmVmmmVt............','Vvv.VvvmmmmvVvmvVb.............',
+      '.V...VvvvvvV.VVV...............'
+    ]);
+    stem(0,6);
+    ear(-10,9,1);
+    ink(-10,18,['.tcattbb..','vvaabbv...','mmvvvv....']);
+    star(-8+sway,21);
+    if(motion.blink>.55)ink(2,25,['n.....n','.nnnnn.']);
+    else eye(5,22,!motion.mirror,true);
+    ink(9,26,['.kbk','..b.','b.b.','.b..']);
+    ink(-2,28,['.hppph.','pphpjpp','.hhhh..']);
+  }
+  return {ear,stem,star,eye,profileHead};
+}
+
+// Original sprite layers for the 48-cell Smart rig. Feet share the last painted
+// row (46) of the homepage portrait. All outlines snap to physical sprite cells.
+const kittenPoses=['front','profile','shy','smile'];
+function paintKitten(ctx,pose='front',motion={}){
+  if(!kittenPoses.includes(pose))throw new Error(pose);
+  const side=pose==='profile',shy=pose==='shy',happy=pose==='smile';
+  // A single shy pose with a continuous duck, held by both forepaws.
+  const unit=n=>Math.min(1,Math.max(0,n)),snap=Math.round;
+  const duck=shy?unit(motion.duck??0):0;
+  const fold=shy?unit(motion.fold??duck):0;
+  const close=shy?unit(motion.blink??duck):0;
+  const peek=shy?unit(motion.look??1):0;
+  const sway=snap(motion.swing??0);
+  const lift=shy?snap(unit(motion.squeeze??duck)):0;
+  const colors=kittenColors;
+  const {ear,stem,star,eye,profileHead}=kittenFeatures(ink,sway,motion);
+  // Stamps overlap at seams so each component can move on its own.
+  const pixels=Array.from({length:48},()=>Array(48));
+  let tilted=false,head=false;
+  const yaw=motion.yaw||0,down=snap(motion.nod||0);
+  function put(x,y,c){
+    if(tilted){
+      x-=Math.round((y-26)/6);
+      y+=Math.round((x-2)/6);
+    }
+    if(head){y+=down; x+=snap(motion.lean||0);}
+    x+=23;
+    if(x<0||x>=48||y<0||y>=48||!c)throw Error([pose,x-23,y,c]);
+    pixels[y][x]=c;
+  }
+  function ink(x,y,pattern,dir=1,palette=colors){
+    for(const [j,row] of pattern.entries())for(let i=0;i<row.length;i++){
+      const p=row[i];if(p!=='.')put(x+dir*i,y+j,palette[p]);
+    }
+  }
+  function half(y,pattern,dx=0){
+    for(const d of [-1,1])ink(dx,y,pattern,d);
+  }
+  function tail(x,y,d){
+    ink(x,y,[
+      '.....kkkkk....','...kkcaaatkk..','..kcfwccaatrk.','..kaafccatrrk.',
+      '...ktaaatrsrrk','...krtatrrstrk','....ksrttsttrk','....ksrrstatrk',
+      '...kbtrttaatrk','..kcrttaattrsk','..krttattrrsk.','.kbttattrrssk.',
+      'krtattrrssbk..','krrrssbbbkk...','kbbbbbkkk.....','.kkkkk........'
+    ],d);
+  }
+  function body(){
+    // Same chin and bib as the first sketch. Each seated flank moves in
+    // two cells, with a short leg ending in its own round paw.
+    half(31,[
+      'ffccaatrbk.','ffffcaatbk.','fffffccatk.','fffffcatbk.',
+      'ffffcccatk.','ffcccacatk.','ffcccacccbk','ffccctcfcck',
+      'fcccatcfctk','cccaabccatk','caatsbcattk','trarbbcatrk',
+      'rsrbbbcabbk','bbbbbbbkkk.','kkkkkk.....'
+    ]);
+    half(35,[
+      '....fccab..','...cffctb..','...cfcct...','..cffct....',
+      '.cfffctc...','acfffctc...','bcfffctc...','bcfffctb...',
+      'bcfwfffcb..','bfcfcfcab..','battattbk..','kkkkkkkk...'
+    ]);
+    half(31,['ffffffccctb','wffwfffctk.','fffffccccb.','ffffcccat..',
+      'ffccfcab...','ffcfcab....','fcfa.b.....','cfa........','a..........']);
+  }
+  function hat(dx,dy){
+    // Center to rim. The lilac front petals split into two swept lobes.
+    half(11+dy,[
+      'IIII...............','ggGGIIVV...........','VVVvvLLLVV.........',
+      'LLLLPLLLllV........','lLPLllllLllV.......','llLlllllPLllV......',
+      'mllllllLLllllV.....','vmlllllLlllllmV....','aVmmllLLllllmmvV...',
+      'faVVvmmmvvvvmmlLV..','fccaVVVVaaVVVVVVVV.',
+      'ffccaaaaaaa........'
+    ],dx);
+    stem(dx,6+dy);
+  }
+  function face(){
+    const dx=happy?2:shy?snap(peek):0,dy=shy?1+snap(3*duck):0;
+    tilted=happy;
+    for(const d of [-1,1]){
+      if(fold<.45)ear(dx+d*16,9+dy+snap(fold*3),-d);
+      else{
+        // Fold the tips outwards as the kitten ducks into the fur.
+        ink(dx+d*(17+snap(fold)),10+dy+snap(3*fold),[
+          '..kkkkkkk....','.kfcacccckk..','kfchppphccck.',
+          'kfppjjppppcck','kchppjjppchfb','.kcphppphcfb.',
+          '.ktchhcccfb..','..ktccattb...','...kkkbbk....'
+        ],-d);
       }
+    }
+    half(16+dy,[
+      'cccccccattbk....','cccccccaattbk...','ffffffccaatrbk..','fffffffccaatrbk.',
+      'fffffffccaattbk.','ffffffffccaattk.','fffffffffccaark.','ffffffffffcaatk.',
+      'ffffffffffffctk.','fffffffffffffcbk','fffffffffffffcb.','fffffffffffffcck',
+      'fffffffwwffffcb.','ffffffwwfffcctk.','ffffffffffccab..','fffffffccccabk..',
+      'cccfcccaattb....','aacaattbbbk.....'
+    ],dx);
+    hat(dx,dy-(shy?1:0));
+
+    for(const d of [-1,1]){
+      const x=dx+7*d;
+      if(happy)ink(x-3,24,['..nnn..','.nn.nn.','nn...nn']);
+      else if(shy){
+        // Keep both irises visible above the tail. The small catchlight
+        // looks towards Smart on screen right before the ears follow.
+        const irisX=x+snap(peek);
+        if(close<.34)eye(irisX,22+dy,d<0,peek>.55);
+        else if(close<.69)ink(irisX-3,23+dy,['.nnnnn.','nnwwnnn','XZnnnnX','.HHZZZ.'],1,{
+          ...colors,X:d<0?'#214477':'#415722',Z:d<0?'#247bc1':'#77a62e',H:d<0?'#71d4ff':'#c9e965'
+        });
+        else ink(x-3,22+dy,['n.....n','.nnnnn.']);
+      }else{
+        const at=x+snap(5*yaw-d*2*Math.abs(yaw))+snap(motion.look||0);
+        if(motion.blink>.6)ink(at-3,25,['n.....n','.nnnnn.']);
+        else if(d*yaw>.75)ink(at-1,22,['nn.','nwn','nwn','nnn','nnn','nn.'],1,{...colors,n:d<0?'#214477':'#415722'});
+        else eye(at,22+dy,d<0,Math.abs(yaw)>.1||motion.look>.4);
+      }
+      ink(dx+(shy?9:happy?8:9)*d,28+dy-(shy?snap(close*3):0),shy||happy?['ppppph','pjpjpp','hhhhh.']:['hppph','pphpp','.hhh.'],d);
+    }
+    if(shy)ink(dx-1,26+dy,['kbk','.b.']);
+    else ink(dx-3+snap(8*yaw),26+dy,['..kbk..','...k...','b..k..b','.bb.bb.']);
+    tilted=false;
+    if(happy){
+      // The tilt opens three single-pixel seams along the outside contour.
+      ink(-1,6,['I']);ink(17,12,['k']);ink(-10,8,['k']);
+      ink(-13,26,['k','k','b']);
+    }
+    star(dx-18+(happy?1:0)+sway+snap(Math.max(0,yaw)*6),21+dy-(happy?3:0));
+    star(dx+16+(happy?1:0)+sway+snap(Math.min(0,yaw)*6),21+dy+(happy?2:0));
+  }
+  function profileBody(){
+    tail(-9+snap((1-(motion.tailTurn??1))*12),28,-1);
+    ink(-10,30,[
+      '....kkkaacccfffffccb...','...kttaacfcffffffccab..',
+      '..krtcccfccffffffcctb..','.krtaccfcffcfffffcffck.',
+      '.ktaccfffcffcfcfffcak..','.kaccfcccfcafffcffcak..',
+      'ktacfccaatcccaafccaak..','kccfccaatttcfcacfctak..',
+      'kcfcccatraccfccctcabk..','kcfcccatraccfcatcfabk..',
+      'kcccaaatraccfcatcfabk..','.kcaaatbracffcatcfccbk.',
+      '.kbtttrtsacffctbffffck.','..kbrraasafffccbfcactk.',
+      '...kbattbaffffcbtattrk.','....kkbrbcatatcbkkkkk..',
+      '.....kkkkkkkkkkk.......'
+    ]);
+  }
+  function embrace(){
+    // The root tucks behind the left haunch, while the tip curls back up
+    // in front of the nose. The feet and the dark root never leave the floor.
+    ink(-18,34,[
+      '......kkk.....','....kkarrk....','..kkatrrrbk...','.katatrrsbk...',
+      'kattrrsssbk...','kttrrsssbbk...','krtrrssbbk....','krrrssbbbk....',
+      '.kssssbbbk....','..kbbbsbbbk...','...kkbbbbkk...','.....kkkkk....'
+    ]);
+    // Both forepaws are occupied, so only the hind toes touch the ground.
+    half(37,[
+      'ffcccaaaatk','ffcfcccaatk','ffcfcccattk','ffccccaattk','ffcaccaatrk',
+      'ccactbbbbb.','cattbcfffbk','aattbcfcfcb','ttttbttctbk','kkkkkkkkkk.'
+    ]);
+    ink(-18,29-lift,[
+      '..................kkkk..........',
+      '.............kkkkkaccaakkkkk....',
+      '..........kkkacaarrtatbcffwffkk.',
+      '........kkaccarrtttaarbcffffwcck',
+      '......kkcaatrtttaatrrstccfffcctk',
+      '.....kaactrrttacattrrbtacfcctbk.',
+      '...kkacctrrtaacattrrsrtcacatbbk.',
+      '..kcaattrrttaattrrsrtatttarbk...',
+      '.kcaatrrrtaaaatrrsrtattrrsbbk...',
+      'kcattttrtaacatrrssttrssbbbk.....',
+      'ktttrrrttttrrsssbbbbkkk.........',
+      'ktrrrrtttrrrssbbkk..............',
+      'krsssrtrrrsbbbk.................',
+      '.krrsssssbbbk...................',
+      '..kbbbsbbkk.....................',
+      '....kkkkk.......................'
+    ]);
+    for(const d of [-1,1]){
+      const x=d*(10-snap(fold));
+      ink(x,34-lift,[
+        '..bbbbb.','.bfwwffb','bfcffcfb','bfcfcfcb',
+        'kccacacb','btctttbk','.bbbbb..'
+      ],-d);
+    }
+  }
+  // Between the low trailing tail and the full embrace the tip travels
+  // around the front paws at ground level, then the two paws lift it.
+  function lowTail(level){
+    if(level===1)ink(-20,33,[
+      '....kkkkkk............','..kkacccctk...........',
+      '.kacffffcctk..........','kacfcccctttk..........',
+      'kaccttttttrk..........','ktatrrtatsrk..........',
+      'krttttattrrbkkk.......','krtttaatrttrrrskk.....',
+      '.krtttrrrtttttrrrk....','.krrrtttttaattttttk...',
+      '..krrtttaatttrrrrbk...','...kbbrrrrrsssbbbk....',
+      '.....kkbbbbbbbbk......','.......kkkkkkkk.......'
+    ]);
+    else {
+      const high=level===3;
+      ink(-19,high?33:35,[
+        '.................kkkkkk..','..............kkkccfffck.',
+        '..........kkkkttcccfwfcck','.......kkktcctrrtaccfccck',
+        '....kkkttccttrtaatttcttbk','..kkaccatrrttacatrrtttbk.',
+        '.kactcctrrttacattrrssbk..','kcatattrrtaaatrrssbbk....',
+        'ktatttrttaatrrssbbkk.....','krttrrtaatrrsbbbk........',
+        'krstttrrrrsbbbk..........','.krrssssbbbk.............',
+        '..kbbbbbbkk..............','....kkkkk................'
+      ].slice(0,high?14:12));
+      if(!high)ink(-17,46,['kkkkkkkkk']);
+      if(high)for(const d of [-1,1])ink(6*d,38,[
+        '..bbb..','.bfffb.','bcfcfcb','kccacck','.btttb.','..kkk..'
+      ],d);
+    }
+  }
+  if(side){
+    profileBody();
+    head=true;profileHead();head=false;
+    if(motion.offer){
+      const reach=snap(5*motion.offer);
+      for(let i=0;i<=reach;i++)ink(5+i,39-snap(motion.offer*2),[
+        '.cfcc.','cffcc.','cccct.','.tttb.','..bb..'
+      ]);
+      ink(7+reach,38-snap(2*motion.offer),[
+        '..kkk..','.bccfb.','bfcffck','bcfcfck','.btttb.','..kkk..'
+      ]);
+    }
+  }else{
+    const grip=motion.grip??(shy?4:0);
+    if(!grip){
+      const left=motion.leftTail||happy;
+      const turn=motion.tailTurn||0;
+      const dir=left&&turn<.5?-1:1;
+      const root=turn>0?9-snap(17*Math.sin(Math.PI*turn)**2):9;
+      tail(root*dir,31+snap(motion.wag||0)-snap(2*turn),dir);
+    }
+    body();
+    // Pull both paws in for the last little hop. The haunches land first.
+    if(motion.gather){
+      const h=snap(3*motion.gather);
+      for(let j=42;j<48;j++)for(let i=12;i<=34;i++)pixels[j][i]=undefined;
+      half(39,['fcccacaatrk','caaccaattbk','taattattbbk','bttttbbbk..','kkkkkkk....']);
+      for(const d of [-1,1])ink(10*d,41-h,[
+        '..acctb.','.ccfffc.','bfcffcfb','kfccfcfb','bctctctb','.kbbbbk.'
+      ],-d);
+    }
+    head=true;face();head=false;
+    if(grip===4)embrace();
+    else if(grip>0)lowTail(grip);
+  }
+  ctx.clearRect(0,0,48,48);
+  for(let y=0;y<48;y++)for(let i=0;i<48;){
+    const color=pixels[y][i];
+    let end=i+1;
+    while(end<48&&pixels[y][end]===color)end++;
+    if(color){ctx.fillStyle=color;ctx.fillRect(i,y,end-i,1);}
+    i=end;
+  }
+}
+
+// Ground-space, distance-driven gait for the letter-carrying kitten.
+// x is the centre of the rib cage, floor is one row below the paws.
+// All poses are drawn on the original pixel grid.
+function createKittenRun(ctx){
+  const {round,sin,cos,PI,abs,min,max,floor}=Math;
+  const unit=x=>max(0,min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
+  const tau=2*PI,cycle=x=>x-Math.floor(x);
+  const smooth=t=>t*t*(3-2*t);
+  function keys(list,p){
+    const i=list.findIndex(a=>a[0]>=p);
+    if(i<1)return list[i===0?0:list.length-1][1];
+    const [a,b]=list[i-1],[c,d]=list[i];return mix(b,d,(p-a)/(c-a));
+  }
+  function pixel(x,y,color){
+    ctx.fillStyle=color;ctx.fillRect(round(x),round(y),1,1);
+  }
+  function draw(x,y,rows,dir=1,palette=colors){
+    for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){
+      const v=palette[rows[j][i]];
+      if(v)pixel(x+i*dir,y+j,v);
+    }
+  }
+  const colors=kittenColors;
+  function portrait(dx,dy,sway,motion){
+    const ink=(x,y,pattern,dir=1,pal=colors)=>draw(dx+x,dy+y,pattern,dir,pal);
+    kittenFeatures(ink,sway,motion).profileHead();
+  }
+  // The thick end follows the pelvis. The soft ivory tip follows later.
+  // A higher arch belongs to the quicker, unladen run home.
+  function brush(x,y,p,fast,amount,rest){
+    const wave=cos(tau*(p-.08)),late=cos(tau*(p-.22));
+    const path=[];
+    const ax=x+1,ay=y+3,bx=x-10,by=y+8;
+    const ex=mix(-15,x-10-1.5*late-(fast?0:1),amount);
+    const ey=mix(31,26-(fast?6:1)+2.5*late,amount)+rest;
+    const cx=mix(-21,x-22+wave,amount),cy=mix(31,ey-3+wave*2,amount);
+    for(let i=0;i<=30;i++){
+      const u=i/30,v=1-u;
+      path.push([round(v**3*ax+3*v*v*u*bx+3*v*u*u*cx+u**3*ex),
+        round(v**3*ay+3*v*v*u*by+3*v*u*u*cy+u**3*ey),
+        round(3.2+.45*amount+(1.4+.6*amount)*sin(PI*u*.86)),u]);
+    }
+    // Paint the silhouette first, then the fur. Shading travels along
+    // the curve from the dark root to a little upturned cream tip.
+    const cells=new Map();
+    for(const [xx,yy,r,u] of path){
+      for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+        const dd=(i*i+j*j)/(r*r);
+        if(dd>1.12)continue;
+        const code=(xx+i+64)*80+yy+j;
+        const prev=cells.get(code);
+        if(prev&&prev.dd<dd)continue;
+        cells.set(code,{x:xx+i,y:yy+j,dd,u,i,j,r});
+      }
+    }
+    for(const [code,{x,y,u,i,j,r}] of cells){
+      const rim=!cells.has(code+1)||!cells.has(code-1)||!cells.has(code+80)||!cells.has(code-80);
+      const ny=(j+i*.5)/r,shade=(2*x+y)%8===0;
+      const length=u+(i-j)*.011+(shade?.032:0);
+      const tip=length>.81,ring=length>.57&&length<.67||length>.27&&length<.37;
+      const ink=rim?'k':tip?ny<-.15?'f':ny<.3?'c':'a':
+        ny>.5||u<.09?'b':ny>.23?ring?'s':'r':ring?'r':ny<-.41||shade?'a':'t';
+      pixel(x,y,colors[ink]);
+    }
+  }
+
+  // Stagger the two front contacts and the two hind contacts. During a
+  // stance the world x of the planted paw is independent of the body.
+  function foot(distance,stride,front,far){
+    const touchdown=front?(far?.44:.59):(far?.76:.92);
+    const stance=front?(far?.365:.375):(far?.36:.37);
+    const t0=floor(distance/stride-touchdown+.00000001)+touchdown;
+    const u=distance/stride-t0,base=(front?7:-9)+(far?-2:0);
+    const target=round((t0+stance/2)*stride+base);
+    const pitch=stride*stance/2;
+    const q=unit((u-stance)/(1-stance));
+    const reach=front?
+      [[0,-pitch],[.13,-pitch-1],[.30,-3],[.5,1],[.74,pitch+1.9],[.91,pitch+1],[1,pitch]]:
+      [[0,-pitch],[.19,-pitch-1.7],[.36,-pitch-.4],[.56,0],[.73,pitch-1],[.88,pitch+.4],[1,pitch]];
+    const height=front?
+      [[0,0],[.14,2],[.34,5],[.53,6],[.72,5],[.88,2.6],[1,0]]:
+      [[0,0],[.14,2],[.34,4],[.57,5.5],[.77,3.3],[.9,1.6],[1,0]];
+    const x=q===0?target-round(distance):round(base+keys(reach,q));
+    return {x,y:46-round(keys(height,q)),support:q===0,front,far,q,target};
+  }
+  function leg(paw,sx,sy){
+    const {x,y,front,far,q}=paw;
+    // An elbow folds back, and a stifle points ahead of the ankle.
+    // Short overlapping pixel clusters let the paw rotate below it.
+    const reach=x-sx;
+    const mid=sx+round(reach*.42+(front?-1:1)*(1.2+1.1*sin(q*PI)));
+    const joint=min(y-3,round((y-2+sy)/2));
+    const points=[];
+    function segment(x1,y1,x2,y2,r){
+      const n=max(abs(x1-x2),abs(y1-y2),1);
+      for(let i=0;i<=n;i++)points.push([round(mix(x1,x2,i/n)),round(mix(y1,y2,i/n)),r]);
+    }
+    segment(sx,sy,mid,joint,3);
+    segment(mid,joint,x,y-3,2);
+    for(const outside of [1,0]){
+      for(const [a,b,r] of points)for(let j=-r-outside;j<=r+outside;j++){
+        const n=r+outside;
+        const span=round(Math.sqrt(n*n-j*j));
+        for(let i=-span;i<=span;i++)pixel(a+i,b+j,colors[outside?'k':
+          far?i<=-1?'r':j<0?'a':'t':i<=-2?'t':i<0?'c':'f']);
+      }
+    }
+    draw(x-3,y-4,far?[
+      '.tcaat.','ttcaatk','kttattk','krtttbk','.kkkkk.'
+    ]:[
+      '.cfcfc.','ccfffck','kfcfcfk','ktacatk','.kkkkk.'
+    ]);
+    if(!far){
+      if(front)draw(sx-3,sy-2,['.ccffc.','cfffffc','acfcffc','tacfcc.']);
+      else draw(sx-5,sy-5,[
+        '...accccca.','..acccfccc.','.accfccccca','.cafcccfcc.','taccccfccca',
+        'tacfcfcccat','taacccccaab','.ttaccacca.','..tacccat..','...taaca...'
+      ]);
+    }
+  }
+  function torso(hip,shoulder){
+    const [hx,hy]=hip,[sx,sy]=shoulder;
+    // Rounded rump, a shallow spinal curve, layered white chest and a
+    // tucked waist. The distance between hip and shoulder changes as the
+    // rear paws come under the chest and push it out again.
+    const line=[];
+    for(let x=hx-7;x<=sx+6;x++){
+      const u=unit((x-hx)/(sx-hx));
+      const top=round(mix(hy-7,sy-7,u)-1*sin(PI*u));
+      const bottom=round(mix(hy+7,sy+7,u)-.7*sin(PI*u));
+      const dx=x<hx?(hx-x)/7:x>sx?(x-sx)/6:0;
+      const trim=round((1-Math.sqrt(max(0,1-dx*dx)))*5);
+      line.push({x,top:top+trim,bottom:bottom-trim,u});
+    }
+    for(const [i,{x,top,bottom,u}] of line.entries()){
+      for(let y=top;y<=bottom;y++){
+        const low=bottom-y,high=y-top;
+        const edge=!low||!high||!i||i===line.length-1||[line[i-1],line[i+1]].some(n=>y<n.top||y>n.bottom);
+        const spot=(x+2*y+23)%7;
+        const ink=edge?'k':low<2?'b':low===2?'t':u<.13&&i<4?'t':
+          low<4||high<2?'a':spot===2&&high>4?'a':u>.54&&spot!==1?'f':'c';
+        pixel(x,y,colors[ink]);
+      }
+    }
+    draw(hx-4,hy-3,['..ccfc.','.cfcfcc','accccc.','tcacc.a','.tacaa.','..ta...']);
+    draw(sx-5,sy-1,['.cfffffc','acfccffc','tafcfcc.','.accta..','..ct...']);
+  }
+
+  // The bite point is a hinge. Integer shears around it let the lower
+  // corner trail the head without opening holes between ink cells.
+  function note(x,y,angle){
+    const rows=[
+      'kkkkkkkkkkkkkkkkkkk',
+      'ksfffffffffffffffsk',
+      'kfsfffffffffffffsfk',
+      'kffssfffffffffssffk',
+      'kffffssfffffssffffk',
+      'kffffffrrfrrffffffk',
+      'kfffffrwprpprfffffk',
+      'kfffffrpbbpprfffffk',
+      'kffssffrbbbrffssffk',
+      'kssfffffrbrfffffssk',
+      'kttttttttrttttttttk',
+      'kkkkkkkkkkkkkkkkkkk'
+    ];
+    const ink={k:'#944832',s:'#ce865c',t:'#ffd495',f:'#fff1d3',r:'#ae3c55',p:'#fd898b',b:'#ee5877',w:'#fffbf1'};
+    for(let v=0;v<12;v++)for(let i=0;i<19;i++){
+      const u=i-2,v1=v+round(u*angle);
+      pixel(x+u-round(v1*angle),y+v1,ink[rows[v][i]]);
+    }
+  }
+  function run(x,ground,distance,{fast=false,stride=fast?24:20,amount=1,
+      letter=!fast,mirror=fast,blink=0,brake=0}={}){
+    const p=cycle(distance/stride);
+    const step=(base,a)=>base+round(a*amount);
+    const crest=cos(tau*(p-.36)),stretch=cos(tau*(p-.40));
+    const hip=[step(-6,-2.8-1.35*stretch),step(34,-.92-1.72*cos(tau*(p-.42)))];
+    const shoulder=[step(5,1.15*stretch),step(34,-.75-1.35*cos(tau*(p-.28)))];
+    const dx=step(0,5+.85*stretch);
+    const dy=round(amount*(1.0-(fast?1.42:1.12)*crest)+brake);
+    const sway=round((-1+1.35*sin(tau*(p-.07)))*amount);
+    const limbs=[];
+    for(const far of [true,false])for(const front of [false,true]){
+      const paw=foot(distance,stride,front,far);
+      // Begin and end with a shorter reach. Only re-place paws in swing,
+      // never interpolate a planted paw towards a seated position.
+      if(!paw.support){
+        const seated=front?(far?8:4):(far?-10:-7);
+        const fold=smooth(unit(paw.q*4))*smooth(unit((1-paw.q)*4));
+        paw.x=round(mix(paw.x,seated,(1-amount)*fold));
+        paw.y=round(mix(46,paw.y,amount));
+      }
+      limbs.push(paw);
+    }
+    ctx.save();
+    ctx.translate(round(x),round(ground)-47);
+    if(mirror)ctx.scale(-1,1);
+    brush(...hip,p,fast,amount,0);
+    for(const a of limbs)if(a.far)leg(a,...(a.front?shoulder:hip));
+    torso(hip,shoulder);
+    for(const a of limbs)if(!a.far)leg(a,...(a.front?shoulder:hip));
+    portrait(dx,dy,sway,{blink,mirror});
+    const angle=amount*(.035+.077*cos(tau*(p-.59)));
+    if(letter)note(dx+11,dy+28,angle);
+    ctx.restore();
+    return {limbs,hip,shoulder,dx,dy,angle};
+  }
+  return {run,note,foot};
+}
+
+// A love letter on the transparent 144 × 88 activity stage.
+const LOVE_TIME=12;
+function paintLove(stage,t){
+  stage.courtship??=makeCourtship(stage.ctx);
+  stage.courtship(t,stage);
+}
+
+function makeCourtship(ctx){
+  const makeFrame=()=>{
+    const frame=document.createElement('canvas');
+    frame.width=frame.height=48;
+    return frame;
+  };
+  const cat=makeFrame(),smart=makeFrame();
+  const k=cat.getContext('2d'),b=smart.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  const {round,abs,sin,cos,PI,max,min,floor}=Math;
+  const unit=n=>max(0,min(1,n));
+  const smooth=u=>u*u*(3-2*u);
+  // Body and letter are composited together before the transition so the
+  // head cannot show through the envelope while she enters the garden.
+  const pass=makeFrame();
+  pass.width=144;pass.height=88;
+  const path=pass.getContext('2d'),runner=createKittenRun(path);
+  const stationery=createKittenRun(ctx);
+  function runningLayer(edge,opacity,strength,paint){
+    path.clearRect(0,0,144,88);
+    paint();
+    // At the open end of the path, step the opacity in grid cells. This
+    // keeps the edge soft on both layouts without shrinking either actor.
+    path.save();path.globalCompositeOperation='destination-out';
+    for(let y=10;strength>0&&y<66;y+=2){
+      const jitter=(((y>>1)*7)%5-2)*.08;
+      for(let i=0;i<10;i+=2){
+        path.fillStyle='rgba(0,0,0,'+unit((1-i/10+jitter*i/5)*strength)+')';
+        path.fillRect(edge+i,y,2,2);
+      }
+    }
+    path.restore();
+    layer(opacity,()=>ctx.drawImage(pass,edge,0,144-edge,88,edge,0,144-edge,88));
+  }
+  // Integrate a linear speed ramp at either end. Distance is the clock
+  // for all four feet, so the pads stay on the same cell when slowing.
+  function travel(t,start,stop,up,down){
+    const d=stop-start,x=unit((t-start)/d)*d;
+    const area=d-(up+down)/2;
+    return (x<up?x*x/(2*up):x<d-down?x-up/2:area-(d-x)**2/(2*down))/area;
+  }
+  const inks={k:'#713433',s:'#cd4b65',p:'#ff9ca0',b:'#fa6a80',l:'#ffcec3',w:'#fff9e7',
+    z:'#ffda60',g:'#e29435',o:'#fc791c',r:'#ab3915',f:'#ff9b2d',d:'#552617',t:'#e25b18',
+    u:'#edb9f2',v:'#ba7bbf',a:'#ffa168',y:'#fbbb0d',e:'#ee8415'};
+  const rect=(x,y,w,h,color)=>{
+    ctx.fillStyle=color;ctx.fillRect(round(x),round(y),round(w),round(h));
+  };
+  function stamp(x,y,map,dir=1){
+    map.forEach((row,j)=>{
+      for(let i=0;i<row.length;i++)if(inks[row[i]])rect(x+i*dir,y+j,1,1,inks[row[i]]);
     });
+  }
+  function layer(v,action){
+    if(v<=0)return;
+    ctx.save();ctx.globalAlpha*=unit(v);action();ctx.restore();
+  }
+  function actor(im,x,y,flip){
+    ctx.save();ctx.translate(round(x),round(y)-47);
+    if(flip)ctx.scale(-1,1);
+    ctx.drawImage(im,-24,0);ctx.restore();
+  }
+  function glint(x,y,n,c='#f9af42'){
+    const r=round(n);
+    if(r<1)return;
+    rect(x-r,y,2*r+1,1,c);rect(x,y-r,1,2*r+1,c);rect(x,y,1,1,'#ffed93');
   }
   function heart(x,y,r){
-    if(r<.5)return;
-    // Paired lobes and a single bright pixel on the left one.
-    const map=['..rrr...rrr..','.rbbbr.rbbbr.','rbwwpbrbpppbr','rbwppppppppbr',
-      'rbppbbbbbbbsr','rsbbbbbbbbbsr','.rsbbbbbbbsr.','..rsbbbbbsr..','...rsbbbsr...',
-      '....rsbsr....','.....rsr.....','......r......'];
-    if(r<2.5){stamp(x-2,y-1,['.s.s.','sppps','.sbs.','..r..']);return;}
     const n=round(r);
+    if(n<1)return;
+    if(n<3){stamp(x-2,y-2,['.s.s.','sppps','.sbs.','..k..']);return;}
+    if(n===3){stamp(x-3,y-3,['.ss.ss.','slpspps','swbbpbs','.sbbbs.','..sbs..','...s...']);return;}
+    const map=['..sss...sss..','.sppps.sppps.','spwwpbsbplpps','spwppppppppps',
+      'spbbbbbbbbpbs','sbbbbbbbbbbss','.sbbbbbbbbbs.',
+      '..sbbbbbbbs..','...sbbbbbs...','....sbbbs....','.....sbs.....','......s......'];
     for(let j=-n;j<n;j++)for(let i=-n;i<=n;i++){
-      const ink=colors[map[round((j+n)*11/(2*n-1))][6+round(i*6/n)]];
-      if(ink)dot(x+i,y+j,ink);
+      const c=inks[map[round((j+n)*11/(2*n-1))][6+round(i*6/n)]];
+      if(c)rect(x+i,y+j,1,1,c);
     }
   }
-  const show=ease(.03,.46)-ease(6.68,7.14);
-  const arrive=ease(0,1.59),leave=ease(5.29,6.29);
-  const near=ease(1.62,2.05)-ease(2.17,2.54);
-  const gift=ease(2.12,2.96);
-  const read=ease(2.48,2.98)-ease(3.24,3.59);
-  const smile=ease(3.05,3.55)-ease(6.52,7.06);
-  const shy=ease(5.62,6.03)-ease(6.37,6.77);
-  const surprise=variant<.2;
-  const hop=arc(3.37,3.81),kiss=arc(4.16,4.84);
-  const snuggle=surprise?kiss:0;
-  const tap=kick*show;
-  // Smart shuffles forward, then tucks the envelope away on the return.
-  const advance=ease(.5,1.36),retreat=ease(6.4,7.09);
-  const x=round(111-8*(advance-retreat));
-  const turn=round(2*(ease(.1,.6)-ease(2.12,2.68))+ease(3.27,3.66)-ease(4.04,4.36)+
-    (ease(4.79,5.1)-ease(5.48,5.84)));
-  const tilt=round(-6*near+4*read-5*arc(3.44,4.05)+5*snuggle-4*shy);
-  const bow=round(2*read+shy+arc(4.35,4.78));
-  const gaze=t<.86?-1:t<3.33?1:t<5.25?0:t<5.97?-1:1;
-  const bashful=t>4.3&&t<4.68||t>5.99&&t<6.37;
-  const holding=ease(1.39,1.92)-ease(6.74,7.09);
-  const tuck=ease(6.52,6.97);
-
-  // The visitor carries the flap in her beak. Both the envelope and the
-  // outstretched wing use that point until the seal is in Smart's grip.
-  const landing=ease(1.14,1.6)-ease(5.1,5.53);
-  const flap=sin(t*25.5);
-  const flight=1-landing;
-  const startX=compact?57:24,stopX=compact?61:59;
-  const px=round(startX+(stopX-startX)*(arrive-leave)+2*near+(64-stopX)*ease(3.37,3.81)
-    -(64-stopX)*ease(5.29,6.26)+5*snuggle);
-  const py=round(46-15*flight+flight*(1.5*flap-2.3*arc(.01,1.06))
-    -5*hop-(surprise?8:3)*kiss+arc(1.59,1.85)+arc(4.84,5.07));
-  const visible=ease(.02,.42)-ease(5.89,6.29);
-  const ex=round((px+16)*(1-gift)+gift*(x-1-6*tuck));
-  const ey=round((py+2)*(1-gift)+gift*(45-read-5*shy)-arc(2.12,2.96));
-
-  // Faint broken ground and a few tiny blossoms, with clear air above.
-  ctx.save();ctx.globalAlpha*=show;
-  for(const [u,v,w] of [[14,63,9],[22,64,17],[39,65,16],[45,63,29],[63,66,18],
-    [73,64,25],[87,63,34],[99,65,17],[114,64,15],[126,63,6]]){
-    if(!compact||u>36)dot(u,v,'#a9a56e5c',w);
+  function flower(x,y,h,mauve,t,q){
+    const height=round(h*q),dx=round(.7*sin(t*3+x));
+    for(let j=0;j<=height;j++)rect(x+dx*(j/height||0),y-j,1,1,'#89a06a');
+    if(height>2){
+      rect(x-2,y-2,2,1,'#9db279');rect(x-3,y-3,2,1,'#bac88d');rect(x+1,y-1,2,1,'#9eb67c');
+    }
+    if(height>3)stamp(x-2+dx,y-height-2,mauve?
+      ['.vuv.','vuwuv','vuzuv','.vvv.']:['.ppp.','plwlp','plzlp','.psp.']);
   }
-  for(const [u,v,size] of [[26,62,7],[34,65,4],[79,66,4],[128,63,6],[134,64,3]]){
-    if(compact&&u<39)continue;
-    const h=round(show*size),dx=round(sin(t*3+u)*.7);
-    line(u,v,u+dx,v-h,'#829356');
-    dot(u-3,v-2,'#94a85e',2,2);dot(u-2,v-1,'#788f55',2);dot(u+1,v-3,'#afbb78',2,2);
-    if(h>3)stamp(u+dx-2,v-h-2,['.ppp.','phwhp','pfyfp','.sps.']);
+  // Lift a few matching flower and star pixels from the page grid at
+  // each entrance/exit, leaving the art itself sharp and unclipped.
+  function petals(x,q,reverse){
+    if(q<=0||q>=1)return;
+    const f=reverse?1-q:q;
+    for(let i=0;i<14;i++){
+      const u=unit(f*1.55-(i*7%13)*.048);
+      if(u<=0||u>=1)continue;
+      const px=x+sin(i*8.4+u*1.6)*(8+(i%6)*2);
+      const py=62-u*(19+i*17%35);
+      const color=['#edb9f2','#ffc45b','#cf9fe4','#f7ab93'][i%4];
+      layer(.85*sin(PI*u),()=>{
+        if(i%5===0)glint(px,py,1.9*sin(PI*u),color);
+        else rect(px,py,2,2,color);
+      });
+    }
   }
-  dot(x-14,62,'#bc805435',28,2);dot(x-10,62,'#ab603942',20);
-  const shadow=round(12-5*flight-3*hop-3*kiss);
-  if(visible>0)dot(px-shadow,62,'#a76a6247',2*shadow);
-  ctx.restore();
-
-  if(visible>0){
-    ctx.save();ctx.globalAlpha*=visible;
-    const left=t>5.28,dir=left?-1:1;
-    // After handing over the letter she looks out for a beat, then turns
-    // back to Smart. Eyes, beak and cream cheek patches share the same yaw.
-    const glance=ease(2.36,2.91)-ease(4,4.34);
-    const face=2/3*glance+arc(5.01,5.55);
-    const pose=round(3*(1-face));
-    const nod=round(arc(2.84,3.35)-arc(3.39,4.06));
-    const center=[0,2,7,13][pose];
-    const nearEye=[-7,-5,0,5][pose],farEye=[7,9,12,21][pose];
-    const paint=(u,v,rows)=>stamp(px+dir*u,py+v,rows,dir);
-    const fly=flight>.06||hop>.3||kiss>.25;
-    const tail=round(8*face**4);
-    paint(-20+tail,fly?0:3,[
-      '.kkk.......','khppkk.....','kphpppkk...','.kbpppppk..',
-      '..kssbppkk.','.kkhpppbskb','khppppbbssr','kbbbsrrrkkk','.kkkkkkk...'
-    ]);
-    for(const n of [-1,1])paint(n*5-3,fly?11:12,[
-      '..kkk..','..kgk..','.kyyygk','..kkkk.'
-    ]);
-    // Two cream cheek patches flow into a soft bib below the beak.
-    const width=[4,7,9,10,11,12,13,14,14,14,15,15,15,15,15,15,15,15,15,14,14,13,12,11,10,8,6,4];
-    width.forEach((r,j)=>{
-      const v=j-14;
-      for(let i=-r;i<=r;i++){
-        const u=i*dir;
-        const d=min((u-nearEye)**2+(v-1+nod)**2,(u-farEye)**2+(v-1-nod)**2);
-        const bib=v>=-3&&Math.abs(u-center*(1-max(0,v)/24))<=5+max(0,v*.52);
-        const rim=Math.abs(i)===r||!j||j===width.length-1||
-          Math.abs(i)>min(width[j-1]??0,width[j+1]??0);
-        const ink=rim?'k':d<61||bib?v>10?'f':v>4?'t':'v':d<74?'f':
-          v>9||u<2-r?'s':v>5||u<4-r?'b':v< -10?'n':v< -7?'h':'p';
-        dot(px+i,py+v,colors[ink]);
+  function garden(show,t,compact){
+    layer(show,()=>{
+      for(const [x,y,w] of [[7,63,14],[18,65,11],[28,64,24],[45,63,23],[54,65,15],[67,64,18],
+        [76,66,12],[88,65,4],[85,63,30],[101,65,18],[118,64,16],[132,63,6]]){
+        if(!compact||x>=36)rect(x,y,w,1,'#d9dec5');
+      }
+      for(const [x,y,h,v] of [[12,63,7,1],[18,65,5,0],[35,64,5,1],[44,65,7,1],[73,66,4,0],[128,64,8,0],[135,63,5,1]]){
+        if(!compact||x>=39)flower(x,y,h,v,t,show);
+      }
+      for(const [x,y] of [[23,58],[39,62],[65,64],[80,62],[126,56],[132,65]]){
+        if(!compact||x>39)rect(x,y,2,2,'#ffe7c8');
       }
     });
-    paint(-6+nod,-18,[
-      '....kkk......','...kwnhkk....','....khphk.kk.','.....kphkkhk.',
-      '....nnphhphk.','...nhhhhphpn.','....hnnhpph..','.....hhphh...'
-    ]);
-    paint(-6+nod,-11,['..nnwwnh...','...nhhhhhn.','.....hhh...']);
-    paint(-11,-6,['..hnh.','.hnn..','hh....']);
-    // One bright square and a smaller warm reflection in the dark irises.
-    const shut=t>1.74&&t<1.9||t>2.56&&t<2.69||t>4.26&&t<4.76;
-    for(const far of pose===3?[false]:[false,true]){
-      const u=far?farEye:nearEye,v=far?nod:-nod;
-      if(far&&pose===2){
-        paint(11,-5,shut?['...','...','dd.','..d']:['dd.','ddd','dwd','ddd','ddd','ied','ed.']);
-        paint(11,2,['pbp','bp.']);
-        continue;
+  }
+  function shadow(x,n,alpha){
+    layer(alpha,()=>{
+      rect(x-n,62,2*n,1,'#d2af8d');rect(x-n+4,63,2*n-8,1,'#ecd7bd');
+    });
+  }
+  // A working flap, card and paper pocket share the same hinge.
+  function envelope(x,y,opening,tuck){
+    x=round(x);y=round(y);
+    ctx.save();
+    const foldUp=round(4*opening);
+    ctx.beginPath();ctx.rect(x-9,y-10,19-round(tuck*19),22-foldUp);ctx.clip();
+    rect(x-9,y,19,12,'#934934');rect(x-8,y+1,17,10,'#ffe4b6');
+    const height=round(6*cos(PI*unit(opening*2.5)));
+    function flap(){
+      for(let j=0;j<=abs(height);j++){
+        const n=round(8*(1-j/max(1,abs(height))));
+        const v=y+1+j*Math.sign(height);
+        rect(x-n-1,v,2*n+3,1,'#bd774d');
+        rect(x-n,v,2*n+1,1,height>=0?'#fff6de':'#f5cd99');
       }
-      if(shut)paint(u-3,v-3,['..ddd..','.dd.dd.','dd...dd']);
-      else paint(u-3,v-6,[
-        '..ddd..','.ddddd.','ddwwddd','ddwwddd','ddddddd','edddded','eeeidwd','.eiile.','..eee..'
-      ]);
-      paint(u-3+(far?0:-1),3+v,['.phhhp.','hbpbhph','.hhhhp.']);
     }
-    if(pose<2)paint(center-2,0,['.kkk.','kwyyk','kyygk','.kgk.','..k..']);
-    else if(pose===2)paint(5,-1,['.kkk..','kyyyk.','kyyygk','.kggk.','..kk..']);
-    else paint(11,-2,['kkk....','kyykk..','kyyyygk','kgggkk.','.kkk...']);
-    if(pose<2)stamp(px+dir*16,py+5,['...rr..','..hppb.','.hpppb.','hpppbk.','pppbsk.','bbssk..','.kkk...'],-dir);
-    const wingX=-14-round(face*2);
-    if(fly&&flap>.1){
-      paint(wingX-4,-6,['.kkk.......','khppkk.....','kphhppk....','kbpnpppk...',
-        '.kbhhpppk..','.kbphhpppk.','..kbppppppb','...ksbppppb','....ksbpppb',
-        '.....ksbbbs','......ksbs.','.......rk..']);
-    }else if(fly&&flap<-.28){
-      paint(wingX-2,3,['....bbpp...','...bhhpb...','..bhhppbb..','.kppppbbk..',
-        'kppppbbk...','kpppbbsk...','kpbbssk....','kbsskk.....','kskk.......','.k.........']);
-    }else{
-      paint(wingX-1,pose<2?5:2,['....bbbbb...','...bhhpppb..','..bhhnppppb.','.khpppppppb.',
-        'khpppbpppbs.','kpppbbbbbsk.','kpbbsbbssk..','kbssrsskk...','.kkkkkk.....']);
+    if(height<0)flap();
+    if(opening>.38){
+      const h=round(7*smooth(unit((opening-.38)/.62)));
+      rect(x-7,y-h,15,h+6,'#c28b56');rect(x-6,y-h+1,13,h+5,'#fffef4');
+      stamp(x-3,y-h+2,['.ss.ss.','swpspps','spbbbbs','.sbbbs.','..sbs..','...s...']);
+      for(const d of [-1,1])rect(x+5*d,y-h+4,1,2,'#ffd499');
     }
-    // Tiny sky-blue bow behind the near tuft, with a golden knot.
-    const bowX=-14+round(4*(1-face));
-    if(!left||pose===0)stamp(px+bowX,py-15,[
-      '.BBB....BB.','BEDDB..BDEB','BDCCBBBBCCB','BDCBwyBBDCB',
-      '.BCBygBCDB.','.BDBBBBCB..','..BB...B...'
-    ]);
-    else if(pose===1)paint(8,-12,['.BB..','BEDB.','BDCCB','BCygB','BBCB.','..B..']);
+    for(let j=1;j<=10-foldUp;j++){
+      const span=min(9,round(j*1.5));
+      for(const d of [-1,1]){
+        rect(x+(d<0?-8:9-span),y+j,span,1,j>8?'#ffd899':'#ffedc9');
+        if(span<9)rect(x+(9-span)*d,y+j,1,1,'#dc9d64');
+      }
+    }
+    for(let i=-8;i<=8;i++)rect(x+i,y+10-foldUp-round((8-abs(i))*(.62-.24*opening)),1,1,'#f2b57a');
+    if(height>=0){flap();heart(x,y+max(4,height+1),3);}
+    if(foldUp)rect(x-9,y+11-foldUp,19,1,'#934934');
     ctx.restore();
+  }
+  // Short, broad wing tips grasp the paper. The reach is measured from
+  // the near edge of the envelope and never lengthens Smart's shoulders.
+  function grip(x,y,ex,ey,l,r,bow){
+    for(const side of [-1,1]){
+      const amt=side<0?l:r;
+      const startX=x+16*side,startY=y-20+bow;
+      const endX=round(startX+(ex+side*7+(side<0?12*smooth(unit((x-ex-8)/15)):0)-startX)*amt);
+      const endY=round(y-11+(min(53,ey+7)-y+11)*amt);
+      const steps=max(1,abs(endX-startX),abs(endY-startY));
+      const points=[];
+      for(let i=0;i<=steps;i++){
+        const u=i/steps;
+        const mid=round(startX+u*(endX-startX)+1.5*side*sin(PI*u));
+        const row=round(startY+(endY-startY)*u);
+        points.push([mid,row,round(2+1.8*sin(u*PI)),u]);
+      }
+      for(const edge of [1,0])for(const [xx,yy,n,u] of points){
+        const rad=n+edge;
+        for(let j=-rad;j<=rad;j++){
+          const a=round(Math.sqrt(rad*rad-j*j));
+          rect(xx-a,yy+j,2*a+1,1,edge?'#552617':j>=n-1&&u>.8?'#ad3915':u>.77?'#e86117':'#fc791c');
+        }
+      }
+      const [sx,sy]=points[round(steps*.35)];
+      stamp(sx-2,sy-2,['..ff.','.ff..','f....']);
+    }
   }
 
-  const walking=advance>0&&advance<1||retreat>0&&retreat<1;
-  if(walking)for(const n of [-1,1]){
-    const foot=n<0?ease(.5,.93)-ease(6.74,7.09):ease(.93,1.36)-ease(6.4,6.74);
-    stamp(111+n*7-4-round(8*foot),57-round(9*foot*(1-foot)),[
-      '..KKKKKK.','.KgyyyyK.','KgyyyyyyK','KgyyyyggK','.KKKKKKK.'
-    ]);
-  }
-  bird(x,62,{angle:turn,flip:turn>0,tilt,tuft:round(smile+snuggle-tuck),squash:bow,
-    plush:smile,hideWings:holding>0,hideFeet:walking,
-    lookX:turn?1:read>.3||shy>.3?0:-show,lookY:gaze*show,
-    blink:bashful||t>.15&&t<.27||t>2.44&&t<2.58?1:0});
-  if(smile>.05){
-    ctx.save();ctx.globalAlpha*=smile;
-    for(const n of [-1,1]){
-      const cheek=x+9*n-5*turn;
-      stamp(cheek-3,42+bow+round(n*tilt*.18),['.bbbbb.','bphphpb','.bbbbb.']);
+  return function render(t,{compact=false,kick=0,choice=0,tapAge}={}){
+    const phase=(a,b)=>unit((t-a)/(b-a));
+    const ease=(a,b)=>smooth(phase(a,b));
+    const arc=(a,b)=>{const u=phase(a,b);return 4*u*(1-u)};
+    const hold=(a,b,c,d)=>ease(a,b)-ease(c,d);
+    const blink=(a,b)=>hold(a,a+.055,b-.055,b);
+    const show=hold(.02,.70,11.12,11.91);
+    // Hold both seated positions clear of the edge of the stage.
+    const sit=compact?60:49;
+    const walk=compact?5:14;
+    // Alternating short steps. The breast follows the midpoint between
+    // the planted toe and its moving partner, never a wide split.
+    const stepT=3*(phase(4.72,5.44)-phase(10.72,11.48));
+    const foot=side=>side<0?(smooth(unit(stepT))+smooth(unit(stepT-2)))*.5:smooth(unit(stepT-1));
+    const bx=111-round(walk*(foot(-1)+foot(1))*.5);
+    const close=111-walk-36;
+    // Use three delivery strides on the open path and two on phones.
+    // Reuse the exact six-phase gait and keep only the shared hop airborne.
+    const incoming=t<1.91,outgoing=t>=10.02;
+    const strides=compact?2:3;
+    const delivered=18*strides*travel(t,compact?.65:.16,1.80,.16,.42);
+    const departed=24*strides*travel(t,10.04,compact?11.06:11.54,.30,.12);
+    const approach=ease(7.22,7.83);
+    const cx=incoming?sit-18*strides+round(delivered):outgoing?close-round(departed):
+      round(sit+(close-sit)*approach);
+    const kittenIn=compact?hold(.68,1.06,10.68,11.02):hold(.20,.61,11.04,11.50);
+    const bound=(compact?4:5)*arc(7.30,7.79);
+    const cy=62-round(bound);
+    const stepCycle=incoming?delivered/18:departed/24;
+    const strideLift=(incoming||outgoing)?max(0,cos(2*PI*(stepCycle-.37))):0;
+    const pickup=hold(5.18,5.53,6.89,7.33);
+    const lift=ease(5.43,6.07),opened=hold(6.05,6.36,6.69,6.96);
+    const tuck=ease(6.95,7.33);
+    const duck=hold(3.52,3.88,4.71,5.29);
+    const fold=hold(3.58,3.95,4.84,5.37);
+    const nestle=hold(7.74,8.09,8.93,9.36);
+    const blinkCat=max(blink(1.95,2.16),blink(2.55,2.73),blink(7.06,7.25),blink(9.31,9.49));
+    const glance=hold(3.04,3.32,4.05,4.27);
+    const showTail=hold(2.58,3.02,6.82,7.24);
+    // Set the seam gently on the grass, then push with one paw.
+    const nod=round(4*hold(1.96,2.22,2.26,2.5)+arc(9.83,10.10));
+    const nudge=ease(2.24,2.61),release=hold(2.18,2.46,2.51,2.69);
+    const restX=sit+20;
+    const ground=round(restX-3*(1-nudge));
+    const ex=round(ground+(bx-1-ground)*lift-6*tuck);
+    const ey=round(t<2.24?43+nod+3*ease(2.15,2.24):
+      50-5*lift-2*arc(5.44,6.07)+4*opened-2*tuck);
+    garden(show,t,compact);
+    petals(compact?59:25,compact?phase(.49,1.45):phase(.08,1.12),false);
+    petals(compact?59:26,compact?phase(10.39,11.35):phase(10.72,11.85),true);
+    shadow(bx,14,show*.82);
+    const edge=compact?36:0;
+    if(!incoming&&!outgoing)shadow(cx,round(13-bound*.92),kittenIn*.82);
+    if(t>1.74&&t<6.06)shadow(ex,9,hold(1.74,2.24,5.43,5.83)*.62);
+
+    // The profile turns through a three-quarter view. Keep the pendant,
+    // tail base and irises on their original sides during the turn.
+    if(kittenIn>0&&(incoming||outgoing)){
+      const amount=outgoing?ease(9.99,10.34):1-ease(1.51,1.89);
+      const veil=outgoing?ease(10.32,compact?10.62:10.94):1-ease(1.34,1.80);
+      runningLayer(edge,kittenIn,veil,()=>{
+        const radius=round(13-2.8*strideLift);
+        path.fillStyle='#d2af8dd1';path.fillRect(cx-radius,62,2*radius,1);
+        path.fillStyle='#ecd7bdd1';path.fillRect(cx-radius+4,63,2*radius-8,1);
+        runner.run(cx+(outgoing?1:-1),62,outgoing?departed:delivered,{
+          fast:outgoing,stride:outgoing?24:18,amount,mirror:outgoing,
+          letter:incoming,brake:outgoing?nod:0,blink:blinkCat
+        });
+      });
+    }else if(kittenIn>0){
+      const swing=round(sin(t*15)*min(1,bound*.3)+
+        hold(3.61,3.75,3.81,3.94)-hold(3.93,4.07,4.11,4.23)-hold(4.89,5.08,5.11,5.34));
+      const move={leftTail:true,swing,blink:blinkCat};
+      let pose='front',flip=false;
+      if(t<2.61||t>=9.83){
+        pose='profile';flip=t>=9.83;
+        move.offer=release;
+        move.nod=nod;move.mirror=flip;
+        if(flip)move.tailTurn=ease(9.44,10.02);
+      }else if(t<2.86||t>=9.38){
+        move.yaw=t<2.86?1-ease(2.59,2.94):-ease(9.50,9.87);
+        move.grip=round(showTail*4);move.look=0;
+        move.tailTurn=ease(9.44,10.02);
+        if(t>9.63)move.blink=blink(9.70,9.88);
+        move.nod=round(arc(2.62,2.88)+arc(9.78,10.12));
+      }else if(t<7.09){
+        pose='shy';
+        Object.assign(move,{grip:round(4*showTail),duck,fold,
+          look:1-hold(3.59,3.74,5.11,5.34),
+          blink:max(hold(3.54,3.73,4.98,5.22),blink(6.36,6.55),blinkCat),
+          squeeze:hold(3.59,3.86,4.71,5.1)});
+      }else if(t<7.73){
+        move.grip=round(showTail*4);move.yaw=.53*arc(7.17,7.84);
+        move.nod=round(2*arc(7.08,7.32));move.gather=bound>1?bound/5:0;
+        move.look=1;move.blink=max(blinkCat,blink(7.64,7.87));
+        move.wag=-round(2*arc(7.29,7.72));
+      }else if(t<9.24){
+        pose='smile';move.nod=round(1.4*arc(7.78,8.05)+arc(8.47,8.82));
+        move.wag=-round(hold(8.10,8.38,8.43,8.65)*2);
+        move.swing=0;
+      }else{move.look=1;move.blink=blinkCat;}
+      paintKitten(k,pose,move);
+      layer(kittenIn,()=>actor(cat,cx,cy,flip));
     }
-    ctx.restore();
-  }
-  if(visible+gift>0&&tuck<1){
-    ctx.save();ctx.globalAlpha*=max(visible,gift);
-    // Slide the paper under the wing one column at a time.
-    const left=ex-10,right=ex+10-round(21*tuck);
-    ctx.beginPath();ctx.rect(left,ey,max(0,right-left+1),13-round(8*tuck));ctx.clip();
-    dot(left,ey,'#904632',21,13);dot(left+1,ey+1,'#fff4d4',19,11);
-    dot(left+1,ey+10,'#ffd699',19,2);
-    for(const n of [-1,1]){
-      line(ex+n*9,ey+10,ex+n*3,ey+6,'#eaa46b');
-      line(ex+n*9,ey+1,ex,ey+7,'#b9724b');
+    // Smart scans the book, catches her gaze and folds it under his wing.
+    const angle=round(2*hold(4.72,5.11,5.4,5.93)+hold(6.85,7.12,7.41,7.79)
+      +2*hold(9.42,9.86,10.18,10.55));
+    const crouch=round(3*arc(5.12,5.77)+arc(5.94,6.42)+arc(7.82,8.12)+arc(8.57,8.88));
+    const walking=t>4.72&&t<5.44||t>10.72&&t<11.48;
+    const cheeks=hold(6.23,6.55,9.22,9.69);
+    const smile=hold(7.78,7.96,8.98,9.25);
+    const turnPage=t>.95&&t<1.69?floor(16*phase(.95,1.69)):0;
+    const wave=t<10.55?0:t<10.63?1:t<10.71?2:t<10.81?3:t<10.89?2:t<10.97?1:t<11.05?2:t<11.20?3:t<11.28?2:t<11.39?1:0;
+    const p={plush:max(cheeks,arc(3.11,3.45)),squash:crouch,
+      tuft:round(arc(3.19,3.55)+arc(6.21,6.67)-arc(5.27,5.58)+nestle),
+      lean:round(-2*glance-2*nestle),
+      blink:max(smile,blink(.35,.52),blink(3.03,3.25),blink(4.07,4.25),blink(5.44,5.63),
+        blink(6.80,6.99),blink(9.78,9.95),blink(11.33,11.50)),
+      lookX:angle?1:t<.26?0:t>11.44?0:-1,
+      lookY:t>4.16&&t<6.71?1:0,
+      noFeet:walking};
+    if(t<4.77){
+      Object.assign(p,createSmartReadingPose(round(min(1200,1600*t,1550*max(0,4.77-t)))));
+      p.pageFrame=turnPage;
+      p.gazeSource=t>.29&&t<3.16||t>=4.17?'book':'pointer';
+      p.readX=t<.8?-1:t<1.31?1:t<1.42?0:t<2.36?-1:t<2.80?0:1;
+      p.squash=round(hold(.54,.85,3.04,3.29)+arc(4.14,4.61));
+      p.stow=ease(4.64,4.87);
+    }else if(t<10.55){
+      p.sport=true;p.angle=angle;p.flip=angle>0;p.hideWings=pickup>0;
+    }else{
+      p.stow=1-ease(10.47,10.91);p.wing=wave;
+      p.lookX=-1+ease(11.24,11.52);
     }
-    stamp(ex-3,ey+4,['.rr.rr.','rhbrbbr','rbbbsbr','.rbsbr.','..rsr..','...r...']);
-    ctx.restore();
-  }
-  // Both wings wrap around the letter. Keep short, broad feather tips.
-  if(holding>0)for(const n of [-1,1]){
-    const grip=n<0?holding:ease(2.42,2.99)-ease(6.54,7);
-    const pull=n<0?gift:1;
-    const y0=42+round((1-grip)),bottom=round(52+grip*(ey+9-52));
-    for(let j=y0;j<=bottom;j++){
-      const u=(j-y0)/(bottom-y0);
-      const d=round((n<0?3*(1-pull):0)-7*pull);
-      const mid=x+n*round(16+sin(u*PI)+d*grip*u);
-      const r=round(2+3*sin(PI*u));
-      dot(mid-r,j,colors.K,2*r+1);
-      if(j===bottom)continue;
-      dot(mid-r+1,j,u>.81?colors.z:u>.69?colors.m:colors.o,2*r-1);
-      if(u>.1&&u<.45)dot(mid+n*(r-2),j,colors.a,2);
+    // The two contact feet alternate; the planted toe does not slide.
+    if(walking)for(const n of [-1,1]){
+      const step=sin(PI*stepT);
+      stamp(111+7*n-4-round(walk*foot(n)),57-round(2*max(0,-step*n)),[
+        '..dddddd.','.deyyyyd.','deyyyyyyd','deyyyyeed','.ddddddd.'
+      ]);
     }
-  }
-  const bloom=ease(3.15,3.68)-ease(4.48,5.15);
-  const hx=75+sin(5*t)+3*snuggle,hy=max(16,25-10*ease(3.29,4.97)-3*hop-2*snuggle);
-  if(bloom>.05){
-    heart(hx,hy,round((7+arc(3.45,3.85))*bloom));
-    const u=phase(3.13,4.72);
-    heart(hx-23+3*sin(t*6),27-15*u,3*sin(PI*u));
-    const glint=round(2*sin(PI*phase(3.47,4.46)));
-    if(glint){
-      dot(86-glint,15,'#ffb349',1+2*glint);dot(86,15-glint,'#ffb349',1,1+2*glint);
+    paintSmartSprite(b,p);
+    actor(smart,bx,62,p.flip);
+    if(cheeks>0)layer(cheeks,()=>{
+      for(const d of [-1,1])stamp(bx+9*d-3-5*angle+p.lean,42+crouch,['.bbbbb.','bplplpb','.bbbbb.']);
+    });
+    // The travelling sprite owns the letter until she sits. Reuse her
+    // exact stamp and hinge until Smart starts to lift the flap.
+    if(!incoming&&t<7.33){
+      if(!opened&&!tuck)stationery.note(ex-7,ey,0);
+      else envelope(ex,ey,opened,tuck);
     }
-  }
-  if(snuggle>.2)heart(85,29-5*snuggle,3*snuggle);
-  if(tap>.04){
-    heart(121+10*tap,38-17*tap,4*tap);
-    heart(120+3*tap,27-13*tap,3*tap);
-    heart(126+10*tap,47-11*tap,3*tap);
-  }
-  if(shy>.05)heart(126,30-11*shy,4*shy);
+    if(pickup>0){
+      grip(bx,62,ex,ey,hold(5.18,5.50,6.95,7.31),
+        hold(5.66,6.04,6.99,7.22),crouch);
+    }
+
+    // A small response to the glance, then one shared heart at contact.
+    const response=hold(3.65,3.93,4.44,4.73);
+    heart((sit+111)/2,28-10*ease(3.66,4.73),4*response);
+    const spark=arc(6.18,6.98);
+    glint(bx+20,31-8*phase(6.18,6.98),2*spark);
+    glint(bx-22,28-5*phase(6.18,6.98),2*spark);
+    const center=close+17;
+    const bloom=hold(7.76,8.12,8.93,9.46);
+    heart(center-2,22-7*ease(7.76,9.41),bloom*(6+arc(8.03,8.41)));
+    for(const d of [-1,1]){
+      const a=8.06+(d+1)*.07,u=phase(a,a+.98);
+      heart(center+d*(7+12*u),23-10*u-5*sin(PI*u),3*arc(a,a+.98));
+      glint(center-3+d*9,17+2*d,2*arc(7.94,8.53));
+    }
+    // The optional click response shares the activity stage’s 670 ms clock.
+    if(kick>0)for(let i=0;i<3;i++){
+      const u=tapAge==null?unit(kick):unit(tapAge);
+      const spread=(choice%2?1:-1);
+      heart(110+11*spread+(i-1)*(5+8*u),26-i*2-(8+i)*u,3*unit(kick));
+    }
+    heart(78+2*sin(5*t),35-17*ease(10.92,11.88),3.5*hold(10.92,11.19,11.58,11.88));
+  };
 }
 
 // One greeting kick, then a double back kick. A single ballistic arc drives
